@@ -514,13 +514,24 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
 
   // Nota de crédito: a diferencia de "ajustar monto" (que solo corrige el
   // total a mano), esto devuelve mercancía de verdad — rebaja el stock de
-  // cada producto elegido y de ahí calcula sola cuánto baja la factura, al
-  // costo con el que se compró ESA factura (no el costo de hoy).
+  // cada producto elegido y de ahí calcula sola cuánto baja la factura. Propone
+  // el costo de ESA factura (no el de hoy), y se puede corregir para que
+  // coincida con la nota del proveedor.
   const [facturaNotaCredito, setFacturaNotaCredito] = useState<FacturaPendiente | null>(null);
   const [itemsFacturaCredito, setItemsFacturaCredito] = useState<
     { producto_id: string; producto_nombre: string; costo_unitario_usd: number; cantidad_comprada: number }[]
   >([]);
   const [cantidadesCredito, setCantidadesCredito] = useState<Record<string, string>>({});
+  const [costosEditadosCredito, setCostosEditadosCredito] = useState<Record<string, string>>({});
+  // Productos que no están en la factura.
+  const [productosAgregadosCredito, setProductosAgregadosCredito] = useState<
+    { producto_id: string; producto_nombre: string; stock_actual: number; costo: string }[]
+  >([]);
+  const [busquedaCredito, setBusquedaCredito] = useState("");
+  const [resultadosCredito, setResultadosCredito] = useState<
+    { id: string; nombre: string; codigo_barra: string; stock_actual: number }[]
+  >([]);
+  const ultimaBusquedaCredito = useRef(0);
   const [motivoNotaCredito, setMotivoNotaCredito] = useState("");
   const [mensajeNotaCredito, setMensajeNotaCredito] = useState<string | null>(null);
   const [guardandoNotaCredito, setGuardandoNotaCredito] = useState(false);
@@ -682,6 +693,7 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
 
   async function empezarNotaCredito(f: FacturaPendiente) {
     setFacturaNotaCredito(f);
+    limpiarProductosCredito();
     setCantidadesCredito({});
     setMotivoNotaCredito("");
     setMensajeNotaCredito(null);
@@ -698,23 +710,121 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
     setItemsFacturaCredito(items);
   }
 
-  const montoNotaCreditoUsd = itemsFacturaCredito.reduce((acc, it) => {
-    const cant = Number(cantidadesCredito[it.producto_id] || "0");
-    return acc + (cant > 0 ? cant * it.costo_unitario_usd : 0);
-  }, 0);
+  function limpiarProductosCredito() {
+    ultimaBusquedaCredito.current += 1;
+    setCostosEditadosCredito({});
+    setProductosAgregadosCredito([]);
+    setBusquedaCredito("");
+    setResultadosCredito([]);
+  }
+
+  async function buscarProductoCredito(texto: string) {
+    setBusquedaCredito(texto);
+    const busqueda = ++ultimaBusquedaCredito.current;
+    if (!texto.trim()) {
+      setResultadosCredito([]);
+      return;
+    }
+    const db = await getDb();
+    const rows = await db.select<{ id: string; nombre: string; codigo_barra: string; stock_actual: number }[]>(
+      `SELECT id, nombre, codigo_barra, stock_actual FROM productos
+       WHERE codigo_barra LIKE $1 OR codigo_proveedor LIKE $1 OR ${sqlSinAcentos("nombre")} LIKE $2
+       ORDER BY nombre LIMIT 20`,
+      [`%${texto.trim()}%`, `%${normalizarTexto(texto.trim())}%`]
+    );
+    if (busqueda === ultimaBusquedaCredito.current) setResultadosCredito(rows);
+  }
+
+  // Propone lo último que se le compró a este proveedor; si nunca se le
+  // compró, el costo actual del producto.
+  async function agregarProductoCredito(p: { id: string; nombre: string; stock_actual: number }) {
+    if (!facturaNotaCredito) return;
+    ultimaBusquedaCredito.current += 1;
+    setBusquedaCredito("");
+    setResultadosCredito([]);
+    const yaEsta =
+      itemsFacturaCredito.some((it) => it.producto_id === p.id) ||
+      productosAgregadosCredito.some((it) => it.producto_id === p.id);
+    if (yaEsta) return;
+
+    const db = await getDb();
+    const filas = await db.select<{ costo: number }[]>(
+      `SELECT COALESCE(
+         (SELECT ifc.costo_unitario_usd
+          FROM items_factura_compra ifc
+          JOIN facturas_compra fc ON fc.id = ifc.factura_compra_id
+          WHERE ifc.producto_id = $1
+            AND fc.proveedor_id = (SELECT proveedor_id FROM facturas_compra WHERE id = $2)
+          ORDER BY fc.fecha DESC LIMIT 1),
+         p.costo_actual_usd
+       ) as costo
+       FROM productos p WHERE p.id = $1`,
+      [p.id, facturaNotaCredito.id]
+    );
+    const costo = filas[0]?.costo ?? 0;
+    setProductosAgregadosCredito((prev) =>
+      prev.some((it) => it.producto_id === p.id)
+        ? prev
+        : [
+            ...prev,
+            {
+              producto_id: p.id,
+              producto_nombre: p.nombre,
+              stock_actual: p.stock_actual,
+              costo: costo > 0 ? String(costo) : "",
+            },
+          ]
+    );
+  }
+
+  function quitarProductoCredito(productoId: string) {
+    setProductosAgregadosCredito((prev) => prev.filter((it) => it.producto_id !== productoId));
+    setCantidadesCredito((prev) => {
+      const resto = { ...prev };
+      delete resto[productoId];
+      return resto;
+    });
+  }
+
+  function costoLineaFacturaCredito(it: { producto_id: string; costo_unitario_usd: number }) {
+    return costosEditadosCredito[it.producto_id] ?? String(it.costo_unitario_usd);
+  }
+
+  const montoNotaCreditoUsd =
+    itemsFacturaCredito.reduce((acc, it) => {
+      const cant = Number(cantidadesCredito[it.producto_id] || "0");
+      const costo = Number(costoLineaFacturaCredito(it) || "0");
+      return acc + (cant > 0 && costo > 0 ? cant * costo : 0);
+    }, 0) +
+    productosAgregadosCredito.reduce((acc, it) => {
+      const cant = Number(cantidadesCredito[it.producto_id] || "0");
+      const costo = Number(it.costo || "0");
+      return acc + (cant > 0 && costo > 0 ? cant * costo : 0);
+    }, 0);
 
   const [confirmacionNotaCredito, setConfirmacionNotaCredito] = useState<{
-    items: { producto_id: string; cantidad: number }[];
+    items: { producto_id: string; cantidad: number; costo_unitario_usd?: number }[];
     mensaje: string;
   } | null>(null);
 
   function confirmarNotaCredito() {
     if (!facturaNotaCredito) return;
-    const items = itemsFacturaCredito
-      .map((it) => ({ producto_id: it.producto_id, cantidad: Number(cantidadesCredito[it.producto_id] || "0") }))
+    const items = [
+      ...itemsFacturaCredito.map((it) => ({ producto_id: it.producto_id, costo: costoLineaFacturaCredito(it) })),
+      ...productosAgregadosCredito.map((it) => ({ producto_id: it.producto_id, costo: it.costo })),
+    ]
+      .map((it) => ({
+        producto_id: it.producto_id,
+        cantidad: Number(cantidadesCredito[it.producto_id] || "0"),
+        costo_unitario_usd: Number(it.costo || "0"),
+      }))
       .filter((it) => it.cantidad > 0);
     if (items.length === 0) {
       setMensajeNotaCredito("Indica la cantidad de al menos un producto a acreditar.");
+      return;
+    }
+    if (items.some((it) => !(it.costo_unitario_usd > 0))) {
+      setMensajeNotaCredito("Indica un costo mayor a 0 para cada producto de la nota.");
       return;
     }
     if (!motivoNotaCredito.trim()) {
@@ -751,6 +861,7 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
     setGuardandoNotaCredito(false);
     setFacturaNotaCredito(null);
     setItemsFacturaCredito([]);
+    limpiarProductosCredito();
     setCantidadesCredito({});
     setMotivoNotaCredito("");
     await cargarProveedores();
@@ -959,9 +1070,10 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
           <p className="hint">
             Para cuando de verdad se devuelve mercancía al proveedor: indica cuánto se devuelve de cada
             producto — el stock baja solo y el monto de la factura se recalcula al costo con el que se
-            compró esta factura.
+            compró esta factura. Corrige el costo si la nota del proveedor trae otro. Si el producto no está en esta factura,
+            búscalo abajo.
           </p>
-          {itemsFacturaCredito.length === 0 ? (
+          {itemsFacturaCredito.length === 0 && productosAgregadosCredito.length === 0 ? (
             <p className="hint">Esta factura no tiene productos registrados.</p>
           ) : (
             <table>
@@ -971,6 +1083,7 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
                   <th>Comprado</th>
                   <th>Costo unit. USD</th>
                   <th>Cantidad a acreditar</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
@@ -978,7 +1091,19 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
                   <tr key={it.producto_id}>
                     <td>{it.producto_nombre}</td>
                     <td>{it.cantidad_comprada}</td>
-                    <td>{it.costo_unitario_usd.toFixed(2)}</td>
+                    <td>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        style={{ width: 90 }}
+                        aria-label={`Costo unitario en USD de ${it.producto_nombre}`}
+                        value={costoLineaFacturaCredito(it)}
+                        onChange={(e) =>
+                          setCostosEditadosCredito((prev) => ({ ...prev, [it.producto_id]: e.target.value }))
+                        }
+                      />
+                    </td>
                     <td>
                       <input
                         type="number"
@@ -992,10 +1117,84 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
                         }
                       />
                     </td>
+                    <td></td>
+                  </tr>
+                ))}
+                {productosAgregadosCredito.map((it) => (
+                  <tr key={it.producto_id}>
+                    <td>{it.producto_nombre}</td>
+                    <td className="hint">No está en esta factura (stock: {it.stock_actual})</td>
+                    <td>
+                      <input
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        style={{ width: 90 }}
+                        aria-label={`Costo unitario en USD de ${it.producto_nombre}`}
+                        value={it.costo}
+                        onChange={(e) =>
+                          setProductosAgregadosCredito((prev) =>
+                            prev.map((x) => (x.producto_id === it.producto_id ? { ...x, costo: e.target.value } : x))
+                          )
+                        }
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min={0}
+                        step="1"
+                        style={{ width: 90 }}
+                        aria-label={`Cantidad a acreditar de ${it.producto_nombre}`}
+                        value={cantidadesCredito[it.producto_id] ?? ""}
+                        onChange={(e) =>
+                          setCantidadesCredito((prev) => ({ ...prev, [it.producto_id]: e.target.value }))
+                        }
+                      />
+                    </td>
+                    <td>
+                      <button className="link-btn" onClick={() => quitarProductoCredito(it.producto_id)}>
+                        quitar
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          )}
+          <div className="form-row" style={{ marginTop: 10 }}>
+            <input
+              placeholder="Buscar otro producto por nombre o código"
+              value={busquedaCredito}
+              onChange={(e) => buscarProductoCredito(e.target.value)}
+              style={{ flex: 1 }}
+            />
+          </div>
+          {busquedaCredito.trim() !== "" && resultadosCredito.length > 0 && (
+            <ul
+              style={{
+                listStyle: "none",
+                margin: "4px 0 0",
+                padding: 4,
+                maxHeight: 200,
+                overflowY: "auto",
+                border: "1px solid var(--border)",
+                borderRadius: 6,
+              }}
+            >
+              {resultadosCredito.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    className="link-btn"
+                    style={{ width: "100%", textAlign: "left", padding: "8px 10px", fontSize: 14 }}
+                    onClick={() => agregarProductoCredito(p)}
+                  >
+                    {p.nombre} <span className="hint">({p.codigo_barra}) · stock: {p.stock_actual}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
           <p style={{ fontWeight: 600, marginTop: 10 }}>Total a acreditar: USD {montoNotaCreditoUsd.toFixed(2)}</p>
           <div className="form-row">
@@ -1013,6 +1212,7 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
               onClick={() => {
                 setFacturaNotaCredito(null);
                 setItemsFacturaCredito([]);
+                limpiarProductosCredito();
               }}
             >
               cancelar

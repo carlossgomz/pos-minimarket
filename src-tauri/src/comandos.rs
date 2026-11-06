@@ -1620,6 +1620,9 @@ pub async fn ajustar_factura_compra(app: tauri::AppHandle, input: AjustarFactura
 pub struct ItemNotaCreditoCompraInput {
     producto_id: String,
     cantidad: f64,
+    /// El costo que aparece en la nota del proveedor. Sin él se usa el de la
+    /// factura, y es obligatorio si el producto no está en ella.
+    costo_unitario_usd: Option<f64>,
 }
 
 #[derive(Debug, Deserialize, Serialize)]
@@ -1639,9 +1642,19 @@ pub struct RegistrarNotaCreditoCompraInput {
 /// unitario DE ESA FACTURA (no el costo_actual_usd de hoy) para calcular
 /// cuánto baja el monto a pagar — así stock y factura quedan
 /// sincronizados en una sola operación atómica, sin tener que calcular el
-/// descuento a mano como con "ajustar monto".
+/// descuento a mano como con "ajustar monto". Quien registra la nota puede
+/// indicar otro costo, porque el proveedor puede acreditar mercancía vencida
+/// de una entrega anterior, a su precio de entonces y aunque ya esté pagada.
 #[tauri::command]
 pub async fn registrar_nota_credito_compra(app: tauri::AppHandle, input: RegistrarNotaCreditoCompraInput) -> Result<(), String> {
+    let conn = conexion(&app).await?;
+    registrar_nota_credito_compra_interna(&conn, &input).await
+}
+
+async fn registrar_nota_credito_compra_interna(
+    conn: &libsql::Connection,
+    input: &RegistrarNotaCreditoCompraInput,
+) -> Result<(), String> {
     if input.items.is_empty() {
         return Err("Agrega al menos un producto a la nota de crédito.".to_string());
     }
@@ -1653,8 +1666,6 @@ pub async fn registrar_nota_credito_compra(app: tauri::AppHandle, input: Registr
             return Err("La cantidad de cada producto debe ser mayor a 0.".to_string());
         }
     }
-
-    let conn = conexion(&app).await?;
 
     // Idempotencia — mismo criterio que ajustar_stock_interna: si esta
     // nota ya se guardó (reintento tras un corte justo después de
@@ -1687,6 +1698,9 @@ pub async fn registrar_nota_credito_compra(app: tauri::AppHandle, input: Registr
     let pagado: f64 = fila.get(1).map_err(|e| e.to_string())?;
 
     let mut monto_total_credito = 0.0_f64;
+    // Sus líneas apuntan a la nota, que solo se puede crear al conocer el
+    // total: se insertan después de ella.
+    let mut lineas_nota: Vec<(String, f64, f64)> = Vec::with_capacity(input.items.len());
 
     for item in &input.items {
         let fila_item = tx
@@ -1698,9 +1712,12 @@ pub async fn registrar_nota_credito_compra(app: tauri::AppHandle, input: Registr
             .map_err(|e| e.to_string())?
             .next()
             .await
-            .map_err(|e| e.to_string())?
-            .ok_or_else(|| "Ese producto no está en esta factura.".to_string())?;
-        let costo_unitario: f64 = fila_item.get(0).map_err(|e| e.to_string())?;
+            .map_err(|e| e.to_string())?;
+        let costo_unitario: f64 = match (item.costo_unitario_usd, fila_item) {
+            (Some(costo), _) if costo.is_finite() && costo > 0.0 => costo,
+            (None, Some(fila)) => fila.get(0).map_err(|e| e.to_string())?,
+            _ => return Err("Indica un costo mayor a 0 para cada producto de la nota.".to_string()),
+        };
 
         let fila_stock = tx
             .query("SELECT stock_actual FROM productos WHERE id = ?1", libsql::params![item.producto_id.clone()])
@@ -1741,14 +1758,7 @@ pub async fn registrar_nota_credito_compra(app: tauri::AppHandle, input: Registr
         .await
         .map_err(|e| e.to_string())?;
 
-        tx.execute(
-            "INSERT INTO items_nota_credito_compra (id, nota_credito_id, producto_id, cantidad, costo_unitario_usd)
-             VALUES (lower(hex(randomblob(16))), ?1, ?2, ?3, ?4)",
-            libsql::params![input.id.clone(), item.producto_id.clone(), item.cantidad, costo_unitario],
-        )
-        .await
-        .map_err(|e| e.to_string())?;
-
+        lineas_nota.push((item.producto_id.clone(), item.cantidad, costo_unitario));
         monto_total_credito += item.cantidad * costo_unitario;
     }
 
@@ -1788,6 +1798,16 @@ pub async fn registrar_nota_credito_compra(app: tauri::AppHandle, input: Registr
     )
     .await
     .map_err(|e| e.to_string())?;
+
+    for (producto_id, cantidad, costo_unitario) in lineas_nota {
+        tx.execute(
+            "INSERT INTO items_nota_credito_compra (id, nota_credito_id, producto_id, cantidad, costo_unitario_usd)
+             VALUES (lower(hex(randomblob(16))), ?1, ?2, ?3, ?4)",
+            libsql::params![input.id.clone(), producto_id, cantidad, costo_unitario],
+        )
+        .await
+        .map_err(|e| e.to_string())?;
+    }
 
     tx.commit().await.map_err(|e| e.to_string())?;
     Ok(())
@@ -2312,6 +2332,24 @@ async fn factura_compra_bloqueo(tx: &libsql::Transaction, factura_id: &str) -> R
         ));
     }
 
+    // La nota pudo consumir un lote más viejo, así que revisar los lotes de
+    // esta factura no basta: revertirla descontaría de nuevo lo ya devuelto.
+    let tiene_nota_credito = tx
+        .query(
+            "SELECT 1 FROM notas_credito_compra WHERE factura_compra_id = ?1 LIMIT 1",
+            libsql::params![factura_id.to_string()],
+        )
+        .await
+        .map_err(|e| e.to_string())?
+        .next()
+        .await
+        .map_err(|e| e.to_string())?;
+    if tiene_nota_credito.is_some() {
+        return Ok(Some(
+            "Esta factura tiene una nota de crédito registrada — no se puede editar ni eliminar.".to_string(),
+        ));
+    }
+
     let vendido: i64 = tx
         .query(
             "SELECT COUNT(*) FROM lotes_producto
@@ -2606,4 +2644,192 @@ pub async fn importar_productos(app: tauri::AppHandle, input: ImportarProductosI
 
     tx.commit().await.map_err(|e| e.to_string())?;
     Ok(ImportarProductosOutput { creados })
+}
+
+#[cfg(test)]
+mod tests_nota_credito {
+    use super::*;
+
+    async fn base_de_prueba() -> (libsql::Database, libsql::Connection, std::path::PathBuf) {
+        let ruta = std::env::temp_dir().join(format!("kaxa-prueba-{}.db", Uuid::new_v4()));
+        let base = libsql::Builder::new_local(&ruta).build().await.unwrap();
+        let conn = base.connect().unwrap();
+        db::ejecutar_migraciones(&conn).await.unwrap();
+        // Turso aplica las llaves foráneas; la prueba debe hacer lo mismo.
+        conn.execute("PRAGMA foreign_keys = ON", ()).await.unwrap();
+        conn.execute_batch(
+            "INSERT INTO proveedores (id, nombre, rif) VALUES ('prov', 'Proveedor', 'J-1');
+             INSERT INTO productos (id, codigo_barra, nombre, stock_actual) VALUES ('p1', '111', 'Harina', 10);
+             INSERT INTO facturas_compra (id, proveedor_id, numero_factura, tasa_cambio_dia, monto_total_usd, monto_pagado_usd, estado)
+               VALUES ('f1', 'prov', 'F-1', 40, 20, 0, 'PENDIENTE');
+             INSERT INTO items_factura_compra (id, factura_compra_id, producto_id, cantidad, costo_unitario_usd, margen_aplicado, precio_venta_calculado)
+               VALUES ('i1', 'f1', 'p1', 10, 2, 30, 2.6);
+             INSERT INTO lotes_producto (id, producto_id, costo_unitario_usd, margen_porcentaje, cantidad_inicial, cantidad_restante, factura_compra_id)
+               VALUES ('l1', 'p1', 2, 30, 10, 10, 'f1');",
+        )
+        .await
+        .unwrap();
+        (base, conn, ruta)
+    }
+
+    fn nota(id: &str, cantidad: f64) -> RegistrarNotaCreditoCompraInput {
+        RegistrarNotaCreditoCompraInput {
+            id: id.to_string(),
+            factura_compra_id: "f1".to_string(),
+            items: vec![ItemNotaCreditoCompraInput { producto_id: "p1".to_string(), cantidad, costo_unitario_usd: None }],
+            motivo: "Mercancía dañada".to_string(),
+            fecha_hora: "2026-11-06 10:00:00".to_string(),
+        }
+    }
+
+    async fn numero(conn: &libsql::Connection, sql: &str) -> f64 {
+        let fila = conn.query(sql, ()).await.unwrap().next().await.unwrap().unwrap();
+        match fila.get_value(0).unwrap() {
+            libsql::Value::Integer(n) => n as f64,
+            libsql::Value::Real(n) => n,
+            otro => panic!("no es un número: {otro:?}"),
+        }
+    }
+
+    fn correr<F: std::future::Future<Output = ()>>(prueba: F) {
+        tokio::runtime::Builder::new_current_thread().enable_all().build().unwrap().block_on(prueba);
+    }
+
+    #[test]
+    fn la_nota_rebaja_stock_y_factura_y_guarda_sus_productos() {
+        correr(async {
+            let (_base, conn, ruta) = base_de_prueba().await;
+
+            registrar_nota_credito_compra_interna(&conn, &nota("n1", 3.0)).await.unwrap();
+
+            assert_eq!(numero(&conn, "SELECT stock_actual FROM productos WHERE id = 'p1'").await, 7.0);
+            assert_eq!(numero(&conn, "SELECT cantidad_restante FROM lotes_producto WHERE id = 'l1'").await, 7.0);
+            assert_eq!(numero(&conn, "SELECT monto_total_usd FROM facturas_compra WHERE id = 'f1'").await, 14.0);
+            assert_eq!(numero(&conn, "SELECT monto_total_usd FROM notas_credito_compra WHERE id = 'n1'").await, 6.0);
+            assert_eq!(numero(&conn, "SELECT cantidad FROM items_nota_credito_compra WHERE nota_credito_id = 'n1'").await, 3.0);
+            assert_eq!(numero(&conn, "SELECT COUNT(*) FROM movimientos_inventario WHERE referencia = 'n1' AND tipo = 'SALIDA'").await, 1.0);
+
+            // Reintento con el mismo id: no vuelve a descontar.
+            registrar_nota_credito_compra_interna(&conn, &nota("n1", 3.0)).await.unwrap();
+            assert_eq!(numero(&conn, "SELECT stock_actual FROM productos WHERE id = 'p1'").await, 7.0);
+
+            drop(conn);
+            let _ = std::fs::remove_file(ruta);
+        });
+    }
+
+    fn nota_con_producto_ajeno(id: &str, costo: Option<f64>) -> RegistrarNotaCreditoCompraInput {
+        RegistrarNotaCreditoCompraInput {
+            items: vec![ItemNotaCreditoCompraInput {
+                producto_id: "p2".to_string(),
+                cantidad: 2.0,
+                costo_unitario_usd: costo,
+            }],
+            ..nota(id, 0.0)
+        }
+    }
+
+    #[test]
+    fn la_nota_acepta_un_producto_que_no_esta_en_la_factura() {
+        correr(async {
+            let (_base, conn, ruta) = base_de_prueba().await;
+            conn.execute_batch(
+                "INSERT INTO productos (id, codigo_barra, nombre, stock_actual) VALUES ('p2', '222', 'Pan', 5);
+                 INSERT INTO lotes_producto (id, producto_id, costo_unitario_usd, margen_porcentaje, cantidad_inicial, cantidad_restante)
+                   VALUES ('l2', 'p2', 1.5, 30, 5, 5);",
+            )
+            .await
+            .unwrap();
+
+            registrar_nota_credito_compra_interna(&conn, &nota_con_producto_ajeno("n4", Some(1.5))).await.unwrap();
+
+            assert_eq!(numero(&conn, "SELECT stock_actual FROM productos WHERE id = 'p2'").await, 3.0);
+            assert_eq!(numero(&conn, "SELECT cantidad_restante FROM lotes_producto WHERE id = 'l2'").await, 3.0);
+            assert_eq!(numero(&conn, "SELECT monto_total_usd FROM facturas_compra WHERE id = 'f1'").await, 17.0);
+            assert_eq!(numero(&conn, "SELECT costo_unitario_usd FROM items_nota_credito_compra WHERE nota_credito_id = 'n4'").await, 1.5);
+
+            drop(conn);
+            let _ = std::fs::remove_file(ruta);
+        });
+    }
+
+    #[test]
+    fn el_costo_indicado_manda_y_sin_el_se_usa_el_de_la_factura() {
+        correr(async {
+            let (_base, conn, ruta) = base_de_prueba().await;
+            conn.execute("INSERT INTO productos (id, codigo_barra, nombre, stock_actual) VALUES ('p2', '222', 'Pan', 5)", ())
+                .await
+                .unwrap();
+
+            for costo in [None, Some(0.0), Some(-1.0), Some(f64::NAN)] {
+                assert!(registrar_nota_credito_compra_interna(&conn, &nota_con_producto_ajeno("n5", costo)).await.is_err());
+            }
+            assert_eq!(numero(&conn, "SELECT stock_actual FROM productos WHERE id = 'p2'").await, 5.0);
+
+            let mut costo_invalido = nota("n6", 1.0);
+            costo_invalido.items[0].costo_unitario_usd = Some(0.0);
+            assert!(registrar_nota_credito_compra_interna(&conn, &costo_invalido).await.is_err());
+
+            // Sin costo indicado: el de la factura (2).
+            registrar_nota_credito_compra_interna(&conn, &nota("n7", 1.0)).await.unwrap();
+            assert_eq!(numero(&conn, "SELECT monto_total_usd FROM notas_credito_compra WHERE id = 'n7'").await, 2.0);
+
+            // Con costo indicado: ese, tanto en la nota como en la factura.
+            let mut con_costo = nota("n8", 1.0);
+            con_costo.items[0].costo_unitario_usd = Some(1.25);
+            registrar_nota_credito_compra_interna(&conn, &con_costo).await.unwrap();
+            assert_eq!(numero(&conn, "SELECT monto_total_usd FROM notas_credito_compra WHERE id = 'n8'").await, 1.25);
+            assert_eq!(numero(&conn, "SELECT costo_unitario_usd FROM items_nota_credito_compra WHERE nota_credito_id = 'n8'").await, 1.25);
+            assert_eq!(numero(&conn, "SELECT monto_total_usd FROM facturas_compra WHERE id = 'f1'").await, 16.75);
+
+            drop(conn);
+            let _ = std::fs::remove_file(ruta);
+        });
+    }
+
+    #[test]
+    fn la_factura_con_nota_no_se_puede_editar_ni_eliminar() {
+        correr(async {
+            let (_base, conn, ruta) = base_de_prueba().await;
+            // Lote más viejo: la nota lo consume y el de la factura queda intacto.
+            conn.execute(
+                "INSERT INTO lotes_producto (id, producto_id, costo_unitario_usd, margen_porcentaje, cantidad_inicial, cantidad_restante, creado_at)
+                 VALUES ('viejo', 'p1', 1, 30, 5, 5, '2000-01-01 00:00:00')",
+                (),
+            )
+            .await
+            .unwrap();
+
+            registrar_nota_credito_compra_interna(&conn, &nota("n3", 3.0)).await.unwrap();
+            assert_eq!(numero(&conn, "SELECT cantidad_restante FROM lotes_producto WHERE id = 'l1'").await, 10.0);
+
+            let tx = conn.transaction().await.unwrap();
+            let bloqueo = factura_compra_bloqueo(&tx, "f1").await.unwrap();
+            assert!(bloqueo.unwrap().contains("nota de crédito"));
+            drop(tx);
+
+            drop(conn);
+            let _ = std::fs::remove_file(ruta);
+        });
+    }
+
+    #[test]
+    fn la_nota_rechazada_no_deja_cambios() {
+        correr(async {
+            let (_base, conn, ruta) = base_de_prueba().await;
+            conn.execute("UPDATE facturas_compra SET monto_pagado_usd = 19 WHERE id = 'f1'", ()).await.unwrap();
+
+            // Bajaría la factura a 14, por debajo de lo pagado.
+            assert!(registrar_nota_credito_compra_interna(&conn, &nota("n2", 3.0)).await.is_err());
+
+            assert_eq!(numero(&conn, "SELECT stock_actual FROM productos WHERE id = 'p1'").await, 10.0);
+            assert_eq!(numero(&conn, "SELECT cantidad_restante FROM lotes_producto WHERE id = 'l1'").await, 10.0);
+            assert_eq!(numero(&conn, "SELECT monto_total_usd FROM facturas_compra WHERE id = 'f1'").await, 20.0);
+            assert_eq!(numero(&conn, "SELECT COUNT(*) FROM notas_credito_compra").await, 0.0);
+            assert_eq!(numero(&conn, "SELECT COUNT(*) FROM movimientos_inventario WHERE referencia = 'n2'").await, 0.0);
+
+            drop(conn);
+            let _ = std::fs::remove_file(ruta);
+        });
+    }
 }

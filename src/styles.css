@@ -1209,7 +1209,7 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
 
 /* El botón de una fila de formulario no se estira al alto de la fila
    (con esquinas píldora se veía como un círculo gigante). */
-.form-row > button { align-self: flex-end; }
+.form-row:has(> .campo) > button { align-self: flex-end; }
 /* La casilla de un chip de filtro no hereda el ancho mínimo de 120px que
    .form-row les da a los campos de texto. */
 .filtro-chip input[type="checkbox"] { flex: none; min-width: 0; }

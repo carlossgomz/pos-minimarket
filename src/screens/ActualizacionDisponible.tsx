@@ -57,7 +57,7 @@ export default function ActualizacionDisponible({
             Saltar versión
           </button>
           <button type="button" onClick={onActualizar} disabled={instalando}>
-            {instalando ? "Instalando…" : error ? "Reintentar" : "Actualizar ahora"}
+            {instalando ? <><span className="spinner spinner-boton" aria-hidden="true" />Instalando…</> : error ? "Reintentar" : "Actualizar ahora"}
           </button>
         </div>
       </div>

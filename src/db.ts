@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { seguirCarga } from "./Cargando";
 
 // Ya no es un archivo SQLite local — es Turso (libSQL) en modo remoto,
 // compartido por todos los dispositivos (ver src-tauri/src/db.rs). Esta
@@ -24,7 +25,7 @@ function paramsSeguros(sql: string): string {
 
 class BaseDatosRemota {
   select<T>(sql: string, bindValues: unknown[] = []): Promise<T> {
-    return invoke<T>("db_select", { sql: paramsSeguros(sql), params: bindValues });
+    return seguirCarga(invoke<T>("db_select", { sql: paramsSeguros(sql), params: bindValues }));
   }
 
   // Lee directo de la caché local (sin ir a buscar a Turso primero) — para
@@ -36,7 +37,7 @@ class BaseDatosRemota {
   }
 
   execute(sql: string, bindValues: unknown[] = []): Promise<{ rowsAffected: number; lastInsertId: number }> {
-    return invoke("db_execute", { sql: paramsSeguros(sql), params: bindValues });
+    return seguirCarga(invoke("db_execute", { sql: paramsSeguros(sql), params: bindValues }));
   }
 }
 

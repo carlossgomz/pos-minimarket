@@ -455,7 +455,7 @@ export default function ImportarProductosExcel({
 
                 <div className="form-row" style={{ marginTop: 12 }}>
                   <button type="button" onClick={confirmarImportacion} disabled={importando || resultado.listas.length === 0}>
-                    {importando ? "Importando…" : `Importar ${resultado.listas.length} producto${resultado.listas.length === 1 ? "" : "s"}`}
+                    {importando ? <><span className="spinner spinner-boton" aria-hidden="true" />Importando…</> : `Importar ${resultado.listas.length} producto${resultado.listas.length === 1 ? "" : "s"}`}
                   </button>
                   <button type="button" className="link-btn" onClick={() => setResultado(null)} disabled={importando}>
                     cancelar

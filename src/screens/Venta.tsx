@@ -1966,7 +1966,7 @@ export default function Venta({
           </div>
 
           <button className="cobrar-btn" onClick={confirmarVenta} disabled={guardando}>
-            {guardando ? "Guardando…" : "Confirmar venta"}
+            {guardando ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Confirmar venta"}
           </button>
         </div>
       </div>
@@ -2097,7 +2097,7 @@ export default function Venta({
               <div className="totales">
                 <span>Costo estimado: USD {totalConsumoUsd.toFixed(2)}</span>
                 <button onClick={guardarConsumoInterno} disabled={guardandoConsumo}>
-                  {guardandoConsumo ? "Guardando…" : "Guardar consumo interno del día"}
+                  {guardandoConsumo ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Guardar consumo interno del día"}
                 </button>
               </div>
             )}
@@ -2151,7 +2151,7 @@ export default function Venta({
                   onChange={(e) => setNotaAporteNuevo(e.target.value)}
                 />
                 <button type="button" onClick={registrarAporteCapitalExterno} disabled={guardandoAporte}>
-                  {guardandoAporte ? "Guardando…" : "Registrar aporte"}
+                  {guardandoAporte ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Registrar aporte"}
                 </button>
               </div>
               {mensajeAporte && <p className="error">{mensajeAporte}</p>}
@@ -2215,7 +2215,7 @@ export default function Venta({
               </div>
               <div className="campo-boton">
                 <button type="button" onClick={registrarAvance} disabled={guardandoAvance}>
-                  {guardandoAvance ? "Guardando…" : "Registrar avance"}
+                  {guardandoAvance ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Registrar avance"}
                 </button>
               </div>
             </div>
@@ -2341,7 +2341,7 @@ export default function Venta({
             )}
             <div className="form-row">
               <button className="cobrar-btn" onClick={ejecutarVentaConfirmada} disabled={guardando}>
-                {guardando ? "Registrando…" : "✓ Confirmar y registrar"}
+                {guardando ? <><span className="spinner spinner-boton" aria-hidden="true" />Registrando…</> : "✓ Confirmar y registrar"}
               </button>
               <button className="link-btn" onClick={cancelarConfirmacionVenta} disabled={guardando}>
                 cancelar, quiero revisar

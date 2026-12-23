@@ -1422,7 +1422,7 @@ export default function Compras({
         </div>
 
         <button className="cobrar-btn" onClick={guardarFactura} disabled={guardando}>
-          {guardando ? "Guardando…" : editandoFacturaId ? "Guardar cambios de la factura" : "Guardar factura"}
+          {guardando ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : editandoFacturaId ? "Guardar cambios de la factura" : "Guardar factura"}
         </button>
       </div>
 
@@ -1569,7 +1569,7 @@ export default function Compras({
               />
             </div>
             <button onClick={confirmarCambioProveedor} disabled={guardandoCambioProveedor}>
-              {guardandoCambioProveedor ? "Guardando…" : "Confirmar cambio"}
+              {guardandoCambioProveedor ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Confirmar cambio"}
             </button>
             <button className="link-btn" onClick={() => setFacturaCambiarProveedor(null)}>
               cancelar

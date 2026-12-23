@@ -4,6 +4,7 @@ import { ConfigRow } from "../types";
 import { fechaHoraVenezuela } from "../fecha";
 import { GraficoTorta } from "../graficos";
 import { SelectorPeriodo } from "../SelectorPeriodo";
+import { Cargando } from "../Cargando";
 
 // Cifras con separador de miles venezolano y 2 decimales (1.234,50).
 const formatoNum = (n: number) =>
@@ -400,7 +401,7 @@ export default function Reportes({ config }: { config: ConfigRow }) {
       <div className="card">
         <h2>📅 Ventas y ganancia por día</h2>
         {cargando ? (
-          <p className="hint">Cargando…</p>
+          <Cargando />
         ) : filas.length === 0 ? (
           <p className="empty">Sin ventas en ese rango de fechas.</p>
         ) : (

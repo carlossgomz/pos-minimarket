@@ -1202,7 +1202,7 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
               style={{ flex: 2 }}
             />
             <button onClick={confirmarNotaCredito} disabled={guardandoNotaCredito}>
-              {guardandoNotaCredito ? "Guardando…" : "Confirmar nota de crédito"}
+              {guardandoNotaCredito ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Confirmar nota de crédito"}
             </button>
             <button
               className="link-btn"

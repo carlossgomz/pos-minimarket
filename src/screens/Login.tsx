@@ -90,7 +90,7 @@ export default function Login({ config, onLogin }: { config: ConfigRow; onLogin:
             </div>
             {error && <p className="error">{error}</p>}
             <button type="submit" className="cobrar-btn" disabled={entrando} style={{ marginTop: 6 }}>
-              {entrando ? "Entrando…" : "Entrar →"}
+              {entrando ? <><span className="spinner spinner-boton" aria-hidden="true" />Entrando…</> : "Entrar →"}
             </button>
           </form>
           <p className="login-pie">

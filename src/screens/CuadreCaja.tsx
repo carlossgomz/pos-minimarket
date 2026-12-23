@@ -387,7 +387,7 @@ export default function CuadreCaja({ config, visible }: { config: ConfigRow; vis
         )}
         {esHoy && (
           <button className="cobrar-btn" onClick={guardarCierre} disabled={guardando}>
-            {guardando ? "Guardando…" : "Guardar cierre del día"}
+            {guardando ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Guardar cierre del día"}
           </button>
         )}
       </div>

@@ -6,6 +6,7 @@ import { GraficoTorta, BarraHorizontal, HistogramaHoras, COLORES } from "../graf
 import KaxMascota, { PoseKax } from "../KaxMascota";
 import { obtenerConclusiones } from "../asistente";
 import { SelectorPeriodo } from "../SelectorPeriodo";
+import { Cargando } from "../Cargando";
 
 function fechaISO(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -241,7 +242,7 @@ export default function Estadisticas({ config }: { config: ConfigRow }) {
       </div>
 
       {error && <p className="error">Error: {error}</p>}
-      {cargando && <p className="hint">Cargando…</p>}
+      {cargando && <Cargando />}
 
       {conclusiones.length > 0 && (
         <div className="card">

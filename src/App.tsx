@@ -32,6 +32,7 @@ import Configuracion from "./screens/Configuracion";
 import AsistenteLateral from "./AsistenteLateral";
 import { DestinoConsejo } from "./asistente";
 import logo from "./assets/logo.png";
+import { Cargando } from "./Cargando";
 
 type Tab =
   | "venta"
@@ -544,7 +545,7 @@ export default function App() {
   }
 
   if (configSyncLista === null) {
-    return <div className="page">Cargando…</div>;
+    return <Cargando texto="Cargando Kaxa…" pantalla />;
   }
 
   if (!configSyncLista) {

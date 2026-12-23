@@ -202,7 +202,7 @@ export default function EditorItemsVenta({
       {mensaje && <p className="error">{mensaje}</p>}
       <div className="form-row" style={{ marginTop: 12 }}>
         <button onClick={guardar} disabled={guardando}>
-          {guardando ? "Guardando…" : "Guardar cambios"}
+          {guardando ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Guardar cambios"}
         </button>
         <button className="link-btn" onClick={onCancelar}>
           cancelar

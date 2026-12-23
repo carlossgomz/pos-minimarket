@@ -195,7 +195,7 @@ export default function EditorPagosVenta({
       {mensaje && <p className="error">{mensaje}</p>}
       <div className="form-row" style={{ marginTop: 12 }}>
         <button onClick={guardar} disabled={guardando || !cuadra}>
-          {guardando ? "Guardando…" : "Guardar cambios en pagos"}
+          {guardando ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Guardar cambios en pagos"}
         </button>
         <button className="link-btn" onClick={onCancelar}>
           cancelar

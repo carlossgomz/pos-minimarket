@@ -47,7 +47,7 @@ export default function ConfiguracionSync({ onListo }: { onListo: () => void }) 
           </div>
           {error && <p className="error">{error}</p>}
           <button type="submit" className="cobrar-btn" disabled={guardando} style={{ marginTop: 4 }}>
-            {guardando ? "Conectando…" : "Conectar y continuar"}
+            {guardando ? <><span className="spinner spinner-boton" aria-hidden="true" />Conectando…</> : "Conectar y continuar"}
           </button>
         </form>
       </div>

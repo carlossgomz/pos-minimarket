@@ -439,7 +439,7 @@ export default function Movimientos({ config, visible }: { config: ConfigRow; vi
                 <option value="Uso interno" />
               </datalist>
               <button type="button" onClick={registrarMovimiento} disabled={guardando}>
-                {guardando ? "Guardando…" : "Registrar"}
+                {guardando ? <><span className="spinner spinner-boton" aria-hidden="true" />Guardando…</> : "Registrar"}
               </button>
             </div>
             {mensaje && <p className="error">{mensaje}</p>}
@@ -525,7 +525,7 @@ export default function Movimientos({ config, visible }: { config: ConfigRow; vi
                   onChange={(e) => setMotivoDesglose(e.target.value)}
                 />
                 <button type="button" onClick={desglosar} disabled={guardandoDesglose}>
-                  {guardandoDesglose ? "Desglosando…" : "Desglosar"}
+                  {guardandoDesglose ? <><span className="spinner spinner-boton" aria-hidden="true" />Desglosando…</> : "Desglosar"}
                 </button>
               </div>
             )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getDb } from "../db";
 import { Producto } from "../types";
 import { formatearStock } from "../precios";
+import { Cargando } from "../Cargando";
 
 // Ventana temporal (no una pestaña fija) visible desde CUALQUIER sección
 // para cualquier rol — el cajero no tiene acceso a Inventario, pero es
@@ -72,7 +73,7 @@ export default function PendientesCodigoBarras({
         </p>
         {mensaje && <p className="error">{mensaje}</p>}
         {cargando ? (
-          <p className="hint">Cargando…</p>
+          <Cargando />
         ) : pendientes.length === 0 ? (
           <p className="empty">No queda ningún producto pendiente ✅</p>
         ) : (

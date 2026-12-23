@@ -216,9 +216,15 @@ body {
    completa, así que las hojas salían en blanco. Con margin-left en vez de
    transform se logra el mismo ancho sin ese efecto secundario. */
 .seccion-ancha {
-  width: calc(100vw - var(--sidebar-w));
-  margin-left: calc(50% - (100vw - var(--sidebar-w)) / 2);
-  max-width: 1400px;
+  /* El MISMO ancho en width y en margin-left: así el centro de la sección
+     cae siempre en el centro del contenido. Antes el tope de 1400px solo
+     se aplicaba al ancho (max-width) y no al cálculo del margen, y en
+     pantallas de más de ~1620px la sección quedaba corrida a la izquierda.
+     Los 18px descuentan la barra de desplazamiento vertical (100vw la
+     incluye), para no provocar scroll horizontal en ventanas angostas. */
+  --ancho-seccion: min(calc(100vw - var(--sidebar-w) - 18px), 1400px);
+  width: var(--ancho-seccion);
+  margin-left: calc(50% - var(--ancho-seccion) / 2);
   padding: 0 24px;
   box-sizing: border-box;
 }

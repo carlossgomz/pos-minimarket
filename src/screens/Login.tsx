@@ -5,6 +5,9 @@ import { hashPassword } from "../auth";
 import { ConfigRow, Usuario } from "../types";
 import { limpiarNotas } from "./Novedades";
 import KaxMascota from "../KaxMascota";
+import imgVenta from "../assets/login/venta.webp";
+import imgReportes from "../assets/login/reportes.webp";
+import imgEstadisticas from "../assets/login/estadisticas.webp";
 
 export default function Login({ config, onLogin }: { config: ConfigRow; onLogin: (u: Usuario) => void }) {
   const [usuario, setUsuario] = useState("");
@@ -69,50 +72,65 @@ export default function Login({ config, onLogin }: { config: ConfigRow; onLogin:
   }
 
   return (
-    <div className="login-page">
-      <div className="login-tarjetas">
-        <div className="card login-card">
-          <h1 style={{ fontSize: 20, color: "var(--accent-text)", marginTop: 0 }}>{config.nombre_negocio}</h1>
-          <p className="hint">Inicia sesión para continuar.</p>
+    <div className="login-page login-dividido">
+      {/* Izquierda: credenciales */}
+      <div className="login-lado-form">
+        <div className="login-form-caja">
+          <p className="login-negocio">{config.nombre_negocio}</p>
+          <h1 className="login-titulo">Iniciar sesión</h1>
+          <p className="login-sub">Entra con tu usuario para abrir la caja.</p>
           <form onSubmit={entrar}>
-            <div className="campo" style={{ marginBottom: 12 }}>
+            <div className="campo" style={{ marginBottom: 14 }}>
               <label>Usuario</label>
               <input value={usuario} onChange={(e) => setUsuario(e.target.value)} autoFocus />
             </div>
-            <div className="campo" style={{ marginBottom: 12 }}>
+            <div className="campo" style={{ marginBottom: 14 }}>
               <label>Contraseña</label>
               <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             {error && <p className="error">{error}</p>}
-            <button type="submit" className="cobrar-btn" disabled={entrando} style={{ marginTop: 4 }}>
-              {entrando ? "Entrando…" : "Entrar"}
+            <button type="submit" className="cobrar-btn" disabled={entrando} style={{ marginTop: 6 }}>
+              {entrando ? "Entrando…" : "Entrar →"}
             </button>
           </form>
-        </div>
-
-        <div className="card login-novedades">
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-            <KaxMascota pose="neutral" size={44} />
-            <div>
-              <strong>Kaxa</strong>
-              {version && (
-                <p className="hint" style={{ margin: 0 }}>
-                  versión {version}
-                </p>
-              )}
-            </div>
-          </div>
-          <p style={{ fontSize: 13, lineHeight: 1.5 }}>
-            Kaxa es el sistema de punto de venta que lleva tu inventario, tus ventas, tus cuentas por cobrar y
-            pagar, y tus reportes — todo en un solo lugar, con Kax, tu asistente, avisándote lo importante sin
-            que tengas que ir a buscarlo.
+          <p className="login-pie">
+            Kaxa{version ? ` · versión ${version}` : ""}
           </p>
           {notasVersion && (
-            <>
-              <p className="hint" style={{ margin: "12px 0 4px" }}>Novedades de esta versión:</p>
+            <details className="login-novedades-plegable">
+              <summary>Novedades de esta versión</summary>
               <p style={{ whiteSpace: "pre-wrap", fontSize: 13, lineHeight: 1.5 }}>{notasVersion}</p>
-            </>
+            </details>
           )}
+        </div>
+      </div>
+
+      {/* Derecha: Kax y cómo se ve el programa (capturas en tema claro) */}
+      <div className="login-vitrina" aria-hidden="true">
+        <div className="login-collage">
+          <div className="login-ventana">
+            <div className="login-ventana-barra">
+              <span />
+              <span />
+              <span />
+            </div>
+            <img src={imgVenta} alt="" />
+          </div>
+          <img className="login-flotante login-flotante-reportes" src={imgReportes} alt="" />
+          <img className="login-flotante login-flotante-estadisticas" src={imgEstadisticas} alt="" />
+          <div className="login-kax">
+            <div className="login-kax-burbuja">¡Hola! Soy Kax. Te aviso lo importante de tu negocio.</div>
+            <KaxMascota pose="celebrando" size={150} />
+          </div>
+        </div>
+        <div className="login-vitrina-texto">
+          <h2>Kaxa</h2>
+          <p>Ventas, inventario, cuentas y reportes de tu negocio en un solo lugar.</p>
+          <ul>
+            <li>🛒 Vende rápido, en bolívares o divisas</li>
+            <li>📦 Inventario y compras al día</li>
+            <li>📈 Reportes y estadísticas con Kax</li>
+          </ul>
         </div>
       </div>
     </div>

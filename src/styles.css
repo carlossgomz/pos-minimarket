@@ -1469,3 +1469,106 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
   overflow: hidden;
 }
 .barra-margen > div { height: 100%; border-radius: 999px; background: #16a37c; }
+
+/* ======================================================================
+   LOGIN EN DOS COLUMNAS — credenciales a la izquierda; a la derecha Kax y
+   capturas del programa. Imágenes WebP chicas (~45 KB entre las tres) y
+   sin animaciones ni desenfoques: liviano para computadoras viejas.
+   ====================================================================== */
+.login-page.login-dividido {
+  display: grid;
+  grid-template-columns: minmax(340px, 0.85fr) 1.15fr;
+  align-items: stretch;
+  padding: 0;
+  min-height: 100vh;
+}
+.login-lado-form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 32px;
+  background: var(--bg-card);
+}
+.login-form-caja { width: 100%; max-width: 360px; }
+.login-negocio {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft-bg);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.login-titulo { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
+.login-sub { margin: 6px 0 24px; color: var(--text-secondary); font-size: 14px; }
+.login-lado-form .campo input { padding: 10px 12px; font-size: 15px; }
+.login-pie { margin: 22px 0 0; font-size: 12px; color: var(--text-muted); text-align: center; }
+.login-novedades-plegable { margin-top: 10px; font-size: 13px; color: var(--text-secondary); }
+.login-novedades-plegable summary { cursor: pointer; text-align: center; color: var(--accent-text); }
+.login-novedades-plegable p { max-height: 180px; overflow-y: auto; }
+
+/* La vitrina siempre en verde Kaxa, sin importar el tema elegido */
+.login-vitrina {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 34px;
+  padding: 48px 56px;
+  background: linear-gradient(160deg, #0f6e56 0%, #0b5442 55%, #083f31 100%);
+  color: #fff;
+  overflow: hidden;
+}
+.login-collage { position: relative; max-width: 700px; width: 100%; margin: 0 auto; padding: 0 0 56px 0; }
+.login-ventana {
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.5);
+  margin-right: 40px;
+}
+.login-ventana-barra { display: flex; gap: 6px; padding: 9px 12px; background: #eef4f1; }
+.login-ventana-barra span { width: 9px; height: 9px; border-radius: 50%; background: #cfd8d3; }
+.login-ventana img { display: block; width: 100%; height: auto; }
+.login-flotante {
+  position: absolute;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.55);
+}
+.login-flotante-reportes { width: 46%; right: 0; top: 18%; }
+.login-flotante-estadisticas { width: 42%; left: -6%; bottom: 0; }
+.login-kax {
+  position: absolute;
+  right: -5%;
+  bottom: -34px;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+}
+/* Círculo claro detrás de Kax: si no, el verde se pierde en el fondo verde */
+.login-kax > svg {
+  background: radial-gradient(circle at 50% 54%, #eaf6f1 0 47%, rgba(234, 246, 241, 0.25) 48% 55%, transparent 56%);
+}
+.login-kax-burbuja {
+  max-width: 180px;
+  margin-bottom: 128px;
+  margin-right: -14px;
+  padding: 9px 12px;
+  border-radius: 14px 14px 4px 14px;
+  background: #fff;
+  color: #101a16;
+  font-size: 12.5px;
+  line-height: 1.35;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+}
+.login-vitrina-texto { max-width: 700px; width: 100%; margin: 0 auto; }
+.login-vitrina-texto h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.03em; color: #fff; }
+.login-vitrina-texto p { margin: 0 0 14px; color: #cfebe0; font-size: 15px; }
+.login-vitrina-texto ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; font-size: 14px; color: #eaf6f1; }
+
+/* Pantallas angostas: solo las credenciales */
+@media (max-width: 900px) {
+  .login-page.login-dividido { grid-template-columns: 1fr; }
+  .login-vitrina { display: none; }
+}

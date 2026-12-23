@@ -1,4 +1,5 @@
 import { Fragment, ReactNode, useEffect, useRef, useState } from "react";
+import { SelectorBuscable } from "../SelectorBuscable";
 import { invoke } from "@tauri-apps/api/core";
 import { getDb } from "../db";
 import { formatearStock } from "../precios";
@@ -957,14 +958,12 @@ export default function Compras({
             {!mostrarNuevoProveedor ? (
               <div className="form-grid form-grid-ancho">
                 <Campo label="Proveedor">
-                  <select value={proveedorId} onChange={(e) => setProveedorId(e.target.value)}>
-                    <option value="">Selecciona un proveedor…</option>
-                    {proveedores.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.nombre} — {p.rif}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectorBuscable
+                    opciones={proveedores.map((p) => ({ valor: p.id, etiqueta: p.nombre, detalle: p.rif }))}
+                    valor={proveedorId}
+                    onCambiar={setProveedorId}
+                    placeholder="Busca el proveedor por nombre o RIF…"
+                  />
                 </Campo>
                 <div className="campo-boton">
                   <button type="button" onClick={() => setMostrarNuevoProveedor(true)}>
@@ -1561,13 +1560,14 @@ export default function Compras({
             precios, así que funciona aunque la factura ya no sea editable.
           </p>
           <div className="form-row">
-            <select value={nuevoProveedorId} onChange={(e) => setNuevoProveedorId(e.target.value)}>
-              {proveedores.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre} — {p.rif}
-                </option>
-              ))}
-            </select>
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <SelectorBuscable
+                opciones={proveedores.map((p) => ({ valor: p.id, etiqueta: p.nombre, detalle: p.rif }))}
+                valor={nuevoProveedorId}
+                onCambiar={setNuevoProveedorId}
+                placeholder="Busca el nuevo proveedor…"
+              />
+            </div>
             <button onClick={confirmarCambioProveedor} disabled={guardandoCambioProveedor}>
               {guardandoCambioProveedor ? "Guardando…" : "Confirmar cambio"}
             </button>

@@ -813,12 +813,6 @@ export default function Inventario({
               </button>
             </div>
           )}
-          <p className="hint" style={{ marginTop: totalPaginas > 1 ? 10 : -8 }}>
-            Código, nombre, categoría, costo y margen se editan directo en la tabla — escribe y
-            sal del campo (o cambia el desplegable) para guardar. El resto de las columnas se
-            recalculan solas con la tasa del día. Cuando a un producto le queda 1 sola unidad, se
-            marca como advertencia aunque no se haya configurado un mínimo.
-          </p>
           <button type="button" className="link-btn" style={{ marginBottom: 8 }} onClick={() => setMostrarMasColumnas((v) => !v)}>
             {mostrarMasColumnas ? "ocultar entradas/salidas/rentabilidad" : "mostrar entradas/salidas/rentabilidad"}
           </button>{" "}

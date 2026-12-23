@@ -225,10 +225,10 @@ export default function Estadisticas({ config }: { config: ConfigRow }) {
           <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
           <label style={{ alignSelf: "center" }}>Hasta</label>
           <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-          <button type="button" onClick={() => aplicarAtajo("hoy")}>Hoy</button>
-          <button type="button" onClick={() => aplicarAtajo("mes")}>Este mes</button>
-          <button type="button" onClick={() => aplicarAtajo("mesPasado")}>Mes pasado</button>
-          <button type="button" onClick={() => aplicarAtajo("todo")}>Todo (histórico)</button>
+          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("hoy")}>Hoy</button>
+          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("mes")}>Este mes</button>
+          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("mesPasado")}>Mes pasado</button>
+          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("todo")}>Todo (histórico)</button>
         </div>
       </div>
 
@@ -266,7 +266,7 @@ export default function Estadisticas({ config }: { config: ConfigRow }) {
 
       <div className="venta-layout">
         <div className="card">
-          <h2>Productos más vendidos</h2>
+          <h2>🏆 Productos más vendidos</h2>
           {productosPorCantidad.length === 0 ? (
             <p className="empty">Sin ventas en ese rango de fechas.</p>
           ) : (
@@ -286,7 +286,7 @@ export default function Estadisticas({ config }: { config: ConfigRow }) {
         </div>
 
         <div className="card">
-          <h2>Productos que más ganancia generan</h2>
+          <h2>💵 Productos que más ganancia generan</h2>
           {productosPorGanancia.length === 0 ? (
             <p className="empty">Sin ventas en ese rango de fechas.</p>
           ) : (
@@ -308,7 +308,7 @@ export default function Estadisticas({ config }: { config: ConfigRow }) {
 
       <div className="venta-layout">
         <div className="card">
-          <h2>Clientes frecuentes</h2>
+          <h2>🧑‍🤝‍🧑 Clientes frecuentes</h2>
           {clientesFrecuentes.length === 0 ? (
             <p className="empty">Sin compras con cliente identificado en ese rango.</p>
           ) : (
@@ -329,7 +329,7 @@ export default function Estadisticas({ config }: { config: ConfigRow }) {
         </div>
 
         <div className="card">
-          <h2>Métodos de pago</h2>
+          <h2>💳 Métodos de pago</h2>
           {metodosPago.length === 0 ? (
             <p className="empty">Sin pagos en ese rango de fechas.</p>
           ) : (
@@ -340,7 +340,7 @@ export default function Estadisticas({ config }: { config: ConfigRow }) {
 
       <div className="venta-layout">
         <div className="card">
-          <h2>Categorías más vendidas</h2>
+          <h2>🏷️ Categorías más vendidas</h2>
           {categorias.length === 0 ? (
             <p className="empty">Sin ventas en ese rango de fechas.</p>
           ) : (
@@ -349,7 +349,7 @@ export default function Estadisticas({ config }: { config: ConfigRow }) {
         </div>
 
         <div className="card">
-          <h2>Horas de mayor venta</h2>
+          <h2>⏰ Horas de mayor venta</h2>
           {horasPico.length === 0 ? (
             <p className="empty">Sin ventas en ese rango de fechas.</p>
           ) : (

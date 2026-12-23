@@ -20,30 +20,30 @@
 
   --sidebar-w: 220px;
 
-  --bg: #fafafa;
+  --bg: #f4f7f5;
   --bg-card: #fff;
   --bg-input: #fff;
-  --bg-soft: #f4f4f5;
+  --bg-soft: #f0f5f2;
 
-  --text: #0a0a0a;
-  --text-secondary: #52525b;
-  --text-muted: #8a8a93;
+  --text: #101a16;
+  --text-secondary: #4b5563;
+  --text-muted: #8b939c;
 
-  --border: #e4e4e7;
-  --border-input: #d4d4d8;
-  --border-subtle: #f0f0f2;
+  --border: #cfebe0;
+  --border-input: #d1d5db;
+  --border-subtle: #e6f0eb;
 
-  --accent: #0a0a0a;
-  --accent-text: #0a0a0a;
+  --accent: #0f6e56;
+  --accent-text: #0f6e56;
   --accent-contrast: #fff;
-  --accent-soft-bg: #f4f4f5;
-  --accent-soft-bg-hover: #e9e9ec;
+  --accent-soft-bg: #eaf6f1;
+  --accent-soft-bg-hover: #cfebe0;
 
   --ok-bg: #dcfce7;
   --ok-text: #15803d;
 
-  --warn-bg: #ffedd5;
-  --warn-text: #c2410c;
+  --warn-bg: #fef3c7;
+  --warn-text: #b45309;
 
   --danger-bg: #fee2e2;
   --danger-text: #b91c1c;
@@ -59,30 +59,30 @@
 :root[data-theme="oscuro"] {
   color-scheme: dark;
 
-  --bg: #09090b;
-  --bg-card: #131316;
-  --bg-input: #1a1a1e;
-  --bg-soft: #18181b;
+  --bg: #0d1210;
+  --bg-card: #141b18;
+  --bg-input: #0d1210;
+  --bg-soft: #18211d;
 
-  --text: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --text: #f3f4f6;
+  --text-secondary: #d1d5db;
+  --text-muted: #9ca3af;
 
-  --border: #27272a;
-  --border-input: #3f3f46;
-  --border-subtle: #1f1f23;
+  --border: #2a332e;
+  --border-input: #3a4540;
+  --border-subtle: #1d2622;
 
-  --accent: #fafafa;
-  --accent-text: #fafafa;
-  --accent-contrast: #09090b;
-  --accent-soft-bg: #1f1f23;
-  --accent-soft-bg-hover: #2a2a2f;
+  --accent: #16a37c;
+  --accent-text: #4fd9ab;
+  --accent-contrast: #fff;
+  --accent-soft-bg: #10271f;
+  --accent-soft-bg-hover: #163528;
 
-  --ok-bg: #052e16;
+  --ok-bg: #0f2a1e;
   --ok-text: #4ade80;
 
-  --warn-bg: #3b2106;
-  --warn-text: #fb923c;
+  --warn-bg: #2a1f0b;
+  --warn-text: #fbbf24;
 
   --danger-bg: #3b0d0d;
   --danger-text: #f87171;
@@ -1103,17 +1103,17 @@ button, input, select, textarea { font-family: inherit; }
 h1, h2, h3 { letter-spacing: -0.02em; font-weight: 600; }
 
 /* Menú lateral */
-.sidebar { background: var(--bg); border-right-color: var(--border-subtle); }
-.sidebar-marca { border-bottom-color: var(--border-subtle); }
+.sidebar { background: var(--bg-card); border-right-color: var(--border); }
+.sidebar-marca { border-bottom-color: var(--border); }
 .sidebar-nombre { font-size: 14px; letter-spacing: -0.01em; }
-.sidebar-link { border-radius: 10px; font-size: 13.5px; }
-.sidebar-link:hover { background: var(--accent-soft-bg-hover); color: var(--text); }
+.sidebar-link { border-radius: 12px; font-size: 13.5px; font-weight: 500; }
+.sidebar-link:hover { background: var(--accent-soft-bg); color: var(--text); }
 
 /* Tarjetas y ventanas */
-.card { border-radius: 18px; border-color: var(--border); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
+.card { border-radius: 16px; border-color: var(--border); box-shadow: 0 1px 2px rgba(16, 26, 22, 0.05); }
 .card h2 { font-size: 17px; letter-spacing: -0.02em; }
 /* Sin backdrop-filter a propósito: el desenfoque es caro en gráficos integrados viejos. */
-.modal-fondo { background: rgba(9, 9, 11, 0.55); }
+.modal-fondo { background: rgba(13, 18, 16, 0.55); }
 .modal-caja { border-radius: 22px; border: 1px solid var(--border); box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.45); }
 .previsualizacion, .aviso-producto, .error, .aviso-credito { border-radius: 12px; }
 
@@ -1128,7 +1128,7 @@ h1, h2, h3 { letter-spacing: -0.02em; font-weight: 600; }
 .campo input:focus, .campo select:focus,
 .tasa input:focus, .cant-input:focus {
   outline: none;
-  border-color: var(--text-secondary);
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft-bg-hover);
 }
 .campo label { font-weight: 500; }
@@ -1363,7 +1363,7 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
 }
 .selector-buscable input:focus {
   outline: none;
-  border-color: var(--text-secondary);
+  border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft-bg-hover);
 }
 .selector-buscable-lista {
@@ -1426,3 +1426,46 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
   padding: 4px 12px;
   font-size: 12px;
 }
+
+/* ======================================================================
+   ESTILO KAXA PANEL — el verde de la marca y las tarjetas de resumen
+   del panel web, para que caja y panel se sientan el mismo producto.
+   ====================================================================== */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Atajos de fecha (Hoy, Este mes…) como en el panel */
+.chip-fecha,
+.form-row .chip-fecha {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--accent-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.chip-fecha:hover,
+.form-row .chip-fecha:hover { background: var(--accent-soft-bg); opacity: 1; }
+
+/* Tarjetas de resumen: etiqueta chica con emoji, cifra grande, USD en verde */
+.stats-kaxa {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.stats-kaxa .card { margin-bottom: 0; padding: 16px; }
+.stat-etiqueta { margin: 0; font-size: 12.5px; color: var(--text-secondary); }
+.stat-valor { margin: 6px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.stat-usd { margin: 2px 0 0; font-size: 13px; font-weight: 500; color: var(--accent-text); }
+.stat-pista { margin: 4px 0 0; font-size: 11.5px; color: var(--text-muted); }
+.barra-margen {
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+.barra-margen > div { height: 100%; border-radius: 999px; background: #16a37c; }

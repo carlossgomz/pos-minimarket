@@ -244,11 +244,11 @@ export default function Reportes({ config }: { config: ConfigRow }) {
           <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
           <label style={{ alignSelf: "center" }}>Hasta</label>
           <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-          <button type="button" onClick={() => aplicarAtajo("hoy")}>Hoy</button>
-          <button type="button" onClick={() => aplicarAtajo("semana")}>Esta semana</button>
-          <button type="button" onClick={() => aplicarAtajo("mes")}>Este mes</button>
-          <button type="button" onClick={() => aplicarAtajo("mesPasado")}>Mes pasado</button>
-          <button type="button" onClick={() => aplicarAtajo("todo")}>Todo (histórico)</button>
+          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("hoy")}>Hoy</button>
+          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("semana")}>Esta semana</button>
+          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("mes")}>Este mes</button>
+          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("mesPasado")}>Mes pasado</button>
+          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("todo")}>Todo (histórico)</button>
           <button type="button" style={{ marginLeft: "auto" }} onClick={() => window.print()}>
             Imprimir reporte
           </button>
@@ -297,7 +297,7 @@ export default function Reportes({ config }: { config: ConfigRow }) {
       </p>
 
       <div className="card">
-        <h2>Capital en inventario vs. cuentas por pagar</h2>
+        <h2>📦 Capital en inventario vs. cuentas por pagar</h2>
         <p className="hint" style={{ marginTop: 0 }}>
           Foto de ahora mismo (no depende del rango de fechas de arriba). El inventario está a
           costo, no a precio de venta.
@@ -325,7 +325,7 @@ export default function Reportes({ config }: { config: ConfigRow }) {
             <p className="hint" style={{ margin: 0 }}>Capital neto</p>
             <p
               className="ticket-total"
-              style={{ margin: 0, color: capitalInventarioUsd - cuentasPorPagarUsd >= 0 ? "#2e7d32" : "#a32d2d" }}
+              style={{ margin: 0, color: capitalInventarioUsd - cuentasPorPagarUsd >= 0 ? "var(--ok-text)" : "var(--danger-text)" }}
             >
               USD {(capitalInventarioUsd - cuentasPorPagarUsd).toFixed(2)}{" "}
               <span style={{ fontWeight: 400, fontSize: 13, color: "var(--text-secondary)" }}>
@@ -354,7 +354,7 @@ export default function Reportes({ config }: { config: ConfigRow }) {
 
       {porMetodo.length > 0 && (
         <div className="card">
-          <h2>Productos vendidos por método de pago</h2>
+          <h2>💳 Productos vendidos por método de pago</h2>
           <div style={{ marginBottom: 14 }}>
             <GraficoTorta datos={porMetodo.map((m) => ({ etiqueta: m.metodo.split("_").join(" "), valor: m.monto_bs }))} />
           </div>
@@ -393,7 +393,7 @@ export default function Reportes({ config }: { config: ConfigRow }) {
       )}
 
       <div className="card">
-        <h2>Ventas y ganancia por día</h2>
+        <h2>📅 Ventas y ganancia por día</h2>
         {cargando ? (
           <p className="hint">Cargando…</p>
         ) : filas.length === 0 ? (

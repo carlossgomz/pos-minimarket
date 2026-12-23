@@ -676,6 +676,15 @@ export default function App() {
         <div className="sidebar-marca">
           <img src={config.logo_base64 ?? logo} alt={config.nombre_negocio} className="sidebar-logo" />
           <span className="sidebar-nombre">{config.nombre_negocio}</span>
+          <button
+            type="button"
+            className="config-btn sidebar-config-btn"
+            onClick={() => setMostrarConfiguracion(true)}
+            title="Configuración"
+            aria-label="Configuración"
+          >
+            ⚙
+          </button>
         </div>
         <nav className="sidebar-nav">
           {pestanasVisibles.map((p) => (
@@ -697,14 +706,6 @@ export default function App() {
       <div className="contenido-flex">
         <div className="contenido-interior">
       <header className="header">
-        <button
-          type="button"
-          className="config-btn"
-          onClick={() => setMostrarConfiguracion(true)}
-          title="Negocio y Acerca de"
-        >
-          ⚙
-        </button>
         <div className="tasa">
           <label>Vendedor</label>
           {!mostrarNuevoVendedor ? (

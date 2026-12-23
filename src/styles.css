@@ -1411,3 +1411,12 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
   color: var(--text-muted);
   font-size: 13px;
 }
+
+/* Tuerca de configuración junto al nombre del negocio, en el menú lateral */
+.sidebar-nombre { flex: 1; min-width: 0; }
+.sidebar-config-btn {
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+  margin-left: auto;
+}

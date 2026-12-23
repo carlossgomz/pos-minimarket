@@ -1572,3 +1572,19 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
   .login-page.login-dividido { grid-template-columns: 1fr; }
   .login-vitrina { display: none; }
 }
+
+/* Encabezado del menú: logo y tuerca arriba, el nombre del negocio debajo
+   a todo lo ancho (hasta 2 líneas) en vez de cortarse con "…". */
+.sidebar-marca { flex-wrap: wrap; row-gap: 8px; }
+.sidebar-marca .sidebar-config-btn { order: 2; }
+.sidebar-marca .sidebar-nombre {
+  order: 3;
+  flex: 1 0 100%;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}

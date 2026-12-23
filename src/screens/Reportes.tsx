@@ -4,6 +4,10 @@ import { ConfigRow } from "../types";
 import { fechaHoraVenezuela } from "../fecha";
 import { GraficoTorta } from "../graficos";
 
+// Cifras con separador de miles venezolano y 2 decimales (1.234,50).
+const formatoNum = (n: number) =>
+  n.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 type FilaReporte = {
   fecha: string; // YYYY-MM-DD
   total_bs: number;
@@ -257,38 +261,32 @@ export default function Reportes({ config }: { config: ConfigRow }) {
 
       {error && <p className="error">Error: {error}</p>}
 
-      <div className="venta-layout">
+      <div className="stats-kaxa">
         <div className="card">
-          <h2>Total vendido</h2>
-          <p className="ticket-total">
-            Bs {resumen.totalVentas.toFixed(2)}{" "}
-            <span className="hint" style={{ margin: 0 }}>
-              (USD {(resumen.totalVentas / config.tasa_cambio_dia).toFixed(2)})
-            </span>
+          <p className="stat-etiqueta">💰 Total vendido</p>
+          <p className="stat-valor">Bs {formatoNum(resumen.totalVentas)}</p>
+          <p className="stat-usd">USD {formatoNum(resumen.totalVentas / config.tasa_cambio_dia)}</p>
+        </div>
+        <div className="card">
+          <p className="stat-etiqueta">📈 Ganancia estimada</p>
+          <p className="stat-valor">Bs {formatoNum(resumen.totalGanancia)}</p>
+          <p className="stat-usd">USD {formatoNum(resumen.totalGanancia / config.tasa_cambio_dia)}</p>
+          <div className="barra-margen">
+            <div style={{ width: `${resumen.totalVentas > 0 ? Math.min(100, Math.max(0, (resumen.totalGanancia / resumen.totalVentas) * 100)) : 0}%` }} />
+          </div>
+          <p className="stat-pista">
+            margen {resumen.totalVentas > 0 ? Math.round((resumen.totalGanancia / resumen.totalVentas) * 100) : 0}%
+            {" · basada en el costo actual del producto"}
           </p>
         </div>
         <div className="card">
-          <h2>Ganancia estimada</h2>
-          <p className="ticket-total">
-            Bs {resumen.totalGanancia.toFixed(2)}{" "}
-            <span className="hint" style={{ margin: 0 }}>
-              (USD {(resumen.totalGanancia / config.tasa_cambio_dia).toFixed(2)})
-            </span>
-          </p>
-          <p className="hint">Basada en el costo actual del producto, no en el costo histórico.</p>
+          <p className="stat-etiqueta">🧾 N.º de ventas</p>
+          <p className="stat-valor">{resumen.numVentas}</p>
         </div>
         <div className="card">
-          <h2>N° de ventas</h2>
-          <p className="ticket-total">{resumen.numVentas}</p>
-        </div>
-        <div className="card">
-          <h2>Ticket promedio</h2>
-          <p className="ticket-total">
-            Bs {resumen.ticketPromedio.toFixed(2)}{" "}
-            <span className="hint" style={{ margin: 0 }}>
-              (USD {(resumen.ticketPromedio / config.tasa_cambio_dia).toFixed(2)})
-            </span>
-          </p>
+          <p className="stat-etiqueta">🎟️ Ticket promedio</p>
+          <p className="stat-valor">Bs {formatoNum(resumen.ticketPromedio)}</p>
+          <p className="stat-usd">USD {formatoNum(resumen.ticketPromedio / config.tasa_cambio_dia)}</p>
         </div>
       </div>
       <p className="hint" style={{ marginTop: -8, marginBottom: 16 }}>

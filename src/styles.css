@@ -6,13 +6,6 @@
   font-style: normal;
   font-display: swap;
 }
-@font-face {
-  font-family: "Geist Mono";
-  src: url("./assets/fonts/geist-mono-latin-wght-normal.woff2") format("woff2-variations");
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
 
 /* Colores como variables, no valores sueltos repetidos por todo el
    archivo — así el tema oscuro de abajo solo redefine estas variables una
@@ -1102,7 +1095,6 @@ body {
 }
 button, input, select, textarea { font-family: inherit; }
 h1, h2, h3 { letter-spacing: -0.02em; font-weight: 600; }
-.mono, code { font-family: "Geist Mono", ui-monospace, monospace; }
 
 /* Menú lateral */
 .sidebar { background: var(--bg); border-right-color: var(--border-subtle); }
@@ -1114,7 +1106,8 @@ h1, h2, h3 { letter-spacing: -0.02em; font-weight: 600; }
 /* Tarjetas y ventanas */
 .card { border-radius: 18px; border-color: var(--border); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); }
 .card h2 { font-size: 17px; letter-spacing: -0.02em; }
-.modal-fondo { background: rgba(9, 9, 11, 0.5); backdrop-filter: blur(3px); }
+/* Sin backdrop-filter a propósito: el desenfoque es caro en gráficos integrados viejos. */
+.modal-fondo { background: rgba(9, 9, 11, 0.55); }
 .modal-caja { border-radius: 22px; border: 1px solid var(--border); box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.45); }
 .previsualizacion, .aviso-producto, .error, .aviso-credito { border-radius: 12px; }
 

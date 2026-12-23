@@ -1574,7 +1574,7 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
 }
 
 /* Encabezado del menú: logo y tuerca arriba, el nombre del negocio debajo
-   a todo lo ancho (hasta 2 líneas) en vez de cortarse con "…". */
+   a todo lo ancho (hasta 3 líneas; completo al pasar el mouse) en vez de cortarse con "…". */
 .sidebar-marca { flex-wrap: wrap; row-gap: 8px; }
 .sidebar-marca .sidebar-config-btn { order: 2; }
 .sidebar-marca .sidebar-nombre {
@@ -1584,7 +1584,7 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   overflow-wrap: anywhere;
 }

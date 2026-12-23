@@ -675,7 +675,7 @@ export default function App() {
       <aside className="sidebar">
         <div className="sidebar-marca">
           <img src={config.logo_base64 ?? logo} alt={config.nombre_negocio} className="sidebar-logo" />
-          <span className="sidebar-nombre">{config.nombre_negocio}</span>
+          <span className="sidebar-nombre" title={config.nombre_negocio}>{config.nombre_negocio}</span>
           <button
             type="button"
             className="config-btn sidebar-config-btn"

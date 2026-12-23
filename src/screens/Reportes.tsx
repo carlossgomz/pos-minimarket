@@ -3,6 +3,7 @@ import { getDb } from "../db";
 import { ConfigRow } from "../types";
 import { fechaHoraVenezuela } from "../fecha";
 import { GraficoTorta } from "../graficos";
+import { SelectorPeriodo } from "../SelectorPeriodo";
 
 // Cifras con separador de miles venezolano y 2 decimales (1.234,50).
 const formatoNum = (n: number) =>
@@ -57,6 +58,8 @@ const INICIO_HISTORICO = "2020-01-01";
 export default function Reportes({ config }: { config: ConfigRow }) {
   const [desde, setDesde] = useState(primerDiaMes());
   const [hasta, setHasta] = useState(hoy());
+  // Atajo activo del filtro de período, o "personalizado".
+  const [periodo, setPeriodo] = useState("mes");
   const [filas, setFilas] = useState<FilaReporte[]>([]);
   const [porCanal, setPorCanal] = useState<{ canal: string; total_bs: number; num_ventas: number }[]>([]);
   const [porMetodo, setPorMetodo] = useState<{ metodo: string; cantidad_productos: number; monto_bs: number }[]>([]);
@@ -242,21 +245,25 @@ export default function Reportes({ config }: { config: ConfigRow }) {
 
   return (
     <div>
-      <div className="card">
-        <div className="form-row">
-          <label style={{ alignSelf: "center" }}>Desde</label>
-          <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
-          <label style={{ alignSelf: "center" }}>Hasta</label>
-          <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("hoy")}>Hoy</button>
-          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("semana")}>Esta semana</button>
-          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("mes")}>Este mes</button>
-          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("mesPasado")}>Mes pasado</button>
-          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("todo")}>Todo (histórico)</button>
-          <button type="button" style={{ marginLeft: "auto" }} onClick={() => window.print()}>
-            Imprimir reporte
-          </button>
-        </div>
+      <div className="periodo-fila">
+        <SelectorPeriodo
+          desde={desde}
+          hasta={hasta}
+          atajos={[{ clave: "hoy", etiqueta: "Hoy" }, { clave: "semana", etiqueta: "Esta semana" }, { clave: "mes", etiqueta: "Este mes" }, { clave: "mesPasado", etiqueta: "Mes pasado" }, { clave: "todo", etiqueta: "Todo (histórico)" }]}
+          seleccionado={periodo}
+          onAtajo={(clave) => {
+            setPeriodo(clave);
+            aplicarAtajo(clave as "hoy" | "semana" | "mes" | "mesPasado" | "todo");
+          }}
+          onRango={(d, h) => {
+            setPeriodo("personalizado");
+            setDesde(d);
+            setHasta(h);
+          }}
+        />
+        <button type="button" onClick={() => window.print()}>
+          Imprimir reporte
+        </button>
       </div>
 
       {error && <p className="error">Error: {error}</p>}

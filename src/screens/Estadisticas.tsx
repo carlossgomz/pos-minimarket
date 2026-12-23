@@ -5,6 +5,7 @@ import { hoyVenezuela } from "../fecha";
 import { GraficoTorta, BarraHorizontal, HistogramaHoras, COLORES } from "../graficos";
 import KaxMascota, { PoseKax } from "../KaxMascota";
 import { obtenerConclusiones } from "../asistente";
+import { SelectorPeriodo } from "../SelectorPeriodo";
 
 function fechaISO(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -32,6 +33,8 @@ type HoraPico = { hora: string; num_ventas: number };
 export default function Estadisticas({ config }: { config: ConfigRow }) {
   const [desde, setDesde] = useState(primerDiaMes());
   const [hasta, setHasta] = useState(hoyVenezuela());
+  // Atajo activo del filtro de período, o "personalizado".
+  const [periodo, setPeriodo] = useState("mes");
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -219,17 +222,22 @@ export default function Estadisticas({ config }: { config: ConfigRow }) {
 
   return (
     <div>
-      <div className="card">
-        <div className="form-row">
-          <label style={{ alignSelf: "center" }}>Desde</label>
-          <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
-          <label style={{ alignSelf: "center" }}>Hasta</label>
-          <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("hoy")}>Hoy</button>
-          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("mes")}>Este mes</button>
-          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("mesPasado")}>Mes pasado</button>
-          <button type="button" className="chip-fecha" onClick={() => aplicarAtajo("todo")}>Todo (histórico)</button>
-        </div>
+      <div className="periodo-fila">
+        <SelectorPeriodo
+          desde={desde}
+          hasta={hasta}
+          atajos={[{ clave: "hoy", etiqueta: "Hoy" }, { clave: "mes", etiqueta: "Este mes" }, { clave: "mesPasado", etiqueta: "Mes pasado" }, { clave: "todo", etiqueta: "Todo (histórico)" }]}
+          seleccionado={periodo}
+          onAtajo={(clave) => {
+            setPeriodo(clave);
+            aplicarAtajo(clave as "hoy" | "mes" | "mesPasado" | "todo");
+          }}
+          onRango={(d, h) => {
+            setPeriodo("personalizado");
+            setDesde(d);
+            setHasta(h);
+          }}
+        />
       </div>
 
       {error && <p className="error">Error: {error}</p>}

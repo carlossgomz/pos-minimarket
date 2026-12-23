@@ -1332,3 +1332,12 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
   outline: 2px solid var(--text-secondary);
   outline-offset: 2px;
 }
+
+/* Interruptores del catálogo en su propia fila, debajo del título */
+.catalogo-filtros {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0 0 12px;
+}

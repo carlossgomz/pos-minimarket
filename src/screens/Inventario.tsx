@@ -773,27 +773,27 @@ export default function Inventario({
               Catálogo ({productosFiltrados.length}
               {mostrarInactivos || soloProblemas || categoriaFiltro ? ` de ${productos.length}` : ""})
             </h2>
-            <div className="catalogo-controles">
-              <Interruptor activo={soloProblemas} onCambiar={setSoloProblemas} etiqueta="Solo crítico o agotado" />
-              <Interruptor activo={mostrarInactivos} onCambiar={setMostrarInactivos} etiqueta="Mostrar inactivos" />
-              <Interruptor activo={mostrarMasColumnas} onCambiar={setMostrarMasColumnas} etiqueta="Más detalles" />
-              <MenuOpciones
-                opciones={[
-                  { etiqueta: "Imprimir lista para conteo", onClick: () => setMostrarOpcionesImprimir(true) },
-                  {
-                    etiqueta: "Exportar a Excel",
-                    onClick: exportarInventario,
-                    disabled: productosFiltrados.length === 0,
-                  },
-                  ...(esAdmin ? [{ etiqueta: "Importar desde Excel", onClick: () => setMostrarImportarExcel(true) }] : []),
-                  ...([{
-                    etiqueta: sincronizandoDelivery ? "Sincronizando…" : "Sincronizar con delivery ahora",
-                    onClick: sincronizarDelivery,
-                    disabled: sincronizandoDelivery,
-                  }]),
-                ] satisfies OpcionMenu[]}
-              />
-            </div>
+            <MenuOpciones
+              opciones={[
+                { etiqueta: "Imprimir lista para conteo", onClick: () => setMostrarOpcionesImprimir(true) },
+                {
+                  etiqueta: "Exportar a Excel",
+                  onClick: exportarInventario,
+                  disabled: productosFiltrados.length === 0,
+                },
+                ...(esAdmin ? [{ etiqueta: "Importar desde Excel", onClick: () => setMostrarImportarExcel(true) }] : []),
+                ...([{
+                  etiqueta: sincronizandoDelivery ? "Sincronizando…" : "Sincronizar con delivery ahora",
+                  onClick: sincronizarDelivery,
+                  disabled: sincronizandoDelivery,
+                }]),
+              ] satisfies OpcionMenu[]}
+            />
+          </div>
+          <div className="catalogo-filtros">
+            <Interruptor activo={soloProblemas} onCambiar={setSoloProblemas} etiqueta="Solo crítico o agotado" />
+            <Interruptor activo={mostrarInactivos} onCambiar={setMostrarInactivos} etiqueta="Mostrar inactivos" />
+            <Interruptor activo={mostrarMasColumnas} onCambiar={setMostrarMasColumnas} etiqueta="Más detalles" />
           </div>
           {totalPaginas > 1 && (
             <div className="form-row no-print" style={{ alignItems: "center", justifyContent: "flex-end", gap: 10 }}>

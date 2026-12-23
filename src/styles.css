@@ -1213,3 +1213,122 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
 /* La casilla de un chip de filtro no hereda el ancho mínimo de 120px que
    .form-row les da a los campos de texto. */
 .filtro-chip input[type="checkbox"] { flex: none; min-width: 0; }
+
+/* --- Encabezado del catálogo: título a la izquierda, controles a la derecha --- */
+.catalogo-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 16px 0 10px;
+}
+.catalogo-encabezado h2 { margin: 0; }
+.catalogo-controles {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 18px;
+}
+
+/* --- Menú "Opciones ▾" --- */
+.menu-opciones {
+  position: relative;
+  display: inline-block;
+}
+.menu-opciones-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-input);
+  background: var(--bg-card);
+  color: var(--text);
+  font-weight: 500;
+  font-size: 13px;
+  cursor: pointer;
+}
+.menu-opciones-boton:hover,
+.menu-opciones-boton-abierto {
+  background: var(--accent-soft-bg-hover);
+}
+.menu-opciones-flecha {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.menu-opciones-lista {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.35);
+  z-index: 50;
+}
+.menu-opciones-lista .menu-item {
+  border-radius: 8px;
+}
+.menu-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+  background: transparent;
+}
+
+/* --- Interruptor de encendido/apagado --- */
+.interruptor {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+.interruptor input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.interruptor-pista {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--border-input);
+  transition: background 0.15s;
+}
+.interruptor-bolita {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+.interruptor input:checked + .interruptor-pista {
+  background: var(--ok-text);
+}
+.interruptor input:checked + .interruptor-pista .interruptor-bolita {
+  transform: translateX(16px);
+}
+.interruptor input:checked ~ span:last-child {
+  color: var(--text);
+}
+.interruptor input:focus-visible + .interruptor-pista {
+  outline: 2px solid var(--text-secondary);
+  outline-offset: 2px;
+}

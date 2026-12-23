@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { MenuOpciones, Interruptor, OpcionMenu } from "../MenuOpciones";
 import { invoke } from "@tauri-apps/api/core";
 import { getDb } from "../db";
 import { Categoria, ConfigRow, ProductoInventario } from "../types";
@@ -765,40 +766,34 @@ export default function Inventario({
                 + Nueva categoría
               </button>
             )}
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
-              <input
-                type="checkbox"
-                checked={soloProblemas}
-                onChange={(e) => setSoloProblemas(e.target.checked)}
-              />
-              Solo crítico (1 unidad) o agotado
-            </label>
-            <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13 }}>
-              <input
-                type="checkbox"
-                checked={mostrarInactivos}
-                onChange={(e) => setMostrarInactivos(e.target.checked)}
-              />
-              Mostrar inactivos
-            </label>
           </div>
 
-          <div className="form-row" style={{ alignItems: "center", justifyContent: "space-between" }}>
-            <h2 style={{ marginTop: 16 }}>
+          <div className="catalogo-encabezado">
+            <h2>
               Catálogo ({productosFiltrados.length}
               {mostrarInactivos || soloProblemas || categoriaFiltro ? ` de ${productos.length}` : ""})
             </h2>
-            <button
-              type="button"
-              className="no-print"
-              onClick={sincronizarDelivery}
-              disabled={sincronizandoDelivery}
-            >
-              {sincronizandoDelivery ? "Sincronizando…" : "Sincronizar con delivery ahora"}
-            </button>
-            <button type="button" className="no-print" onClick={() => setMostrarOpcionesImprimir(true)}>
-              Imprimir lista para conteo
-            </button>
+            <div className="catalogo-controles">
+              <Interruptor activo={soloProblemas} onCambiar={setSoloProblemas} etiqueta="Solo crítico o agotado" />
+              <Interruptor activo={mostrarInactivos} onCambiar={setMostrarInactivos} etiqueta="Mostrar inactivos" />
+              <Interruptor activo={mostrarMasColumnas} onCambiar={setMostrarMasColumnas} etiqueta="Más detalles" />
+              <MenuOpciones
+                opciones={[
+                  { etiqueta: "Imprimir lista para conteo", onClick: () => setMostrarOpcionesImprimir(true) },
+                  {
+                    etiqueta: "Exportar a Excel",
+                    onClick: exportarInventario,
+                    disabled: productosFiltrados.length === 0,
+                  },
+                  ...(esAdmin ? [{ etiqueta: "Importar desde Excel", onClick: () => setMostrarImportarExcel(true) }] : []),
+                  ...([{
+                    etiqueta: sincronizandoDelivery ? "Sincronizando…" : "Sincronizar con delivery ahora",
+                    onClick: sincronizarDelivery,
+                    disabled: sincronizandoDelivery,
+                  }]),
+                ] satisfies OpcionMenu[]}
+              />
+            </div>
           </div>
           {totalPaginas > 1 && (
             <div className="form-row no-print" style={{ alignItems: "center", justifyContent: "flex-end", gap: 10 }}>
@@ -812,26 +807,6 @@ export default function Inventario({
                 Siguiente →
               </button>
             </div>
-          )}
-          <button type="button" className="link-btn" style={{ marginBottom: 8 }} onClick={() => setMostrarMasColumnas((v) => !v)}>
-            {mostrarMasColumnas ? "ocultar entradas/salidas/rentabilidad" : "mostrar entradas/salidas/rentabilidad"}
-          </button>{" "}
-          <button
-            type="button"
-            className="link-btn"
-            style={{ marginBottom: 8 }}
-            onClick={exportarInventario}
-            disabled={productosFiltrados.length === 0}
-          >
-            Exportar a Excel
-          </button>
-          {esAdmin && (
-            <>
-              {" "}
-              <button type="button" className="link-btn" style={{ marginBottom: 8 }} onClick={() => setMostrarImportarExcel(true)}>
-                Importar desde Excel
-              </button>
-            </>
           )}
           <div style={{ overflowX: "auto" }}>
             <table className="tabla-compacta">

@@ -7,8 +7,9 @@ import { Categoria, ConfigRow, ProductoInventario } from "../types";
 import { estadoStock, formatearStock, gananciaUnitariaUsd, precioVentaBsHoy, precioVentaUsd } from "../precios";
 import { fechaHoraVenezuela } from "../fecha";
 import { normalizarTexto, sqlSinAcentos } from "../busqueda";
-import { exportarExcel } from "../exportarExcel";
+import { exportarDatos, FormatoExport } from "../exportarExcel";
 import ImportarProductosExcel from "./ImportarProductosExcel";
+import { BotonExportar } from "../BotonExportar";
 
 // Menú "⋮" para las acciones menos usadas de cada producto — antes eran 4
 // botones de texto apilados en la celda (uno por línea, ver "no rastrear
@@ -366,8 +367,8 @@ export default function Inventario({
   // respeta el filtro/búsqueda activo, pero no la paginación — el Excel
   // tiene que salir completo aunque la tabla en pantalla solo muestre 50
   // productos a la vez.
-  async function exportarInventario() {
-    await exportarExcel("inventario.xlsx", [
+  async function exportarInventario(formato: FormatoExport) {
+    await exportarDatos(formato, "inventario.xlsx", [
       {
         nombre: "Inventario",
         columnas: [
@@ -773,22 +774,20 @@ export default function Inventario({
               Catálogo ({productosFiltrados.length}
               {mostrarInactivos || soloProblemas || categoriaFiltro ? ` de ${productos.length}` : ""})
             </h2>
-            <MenuOpciones
-              opciones={[
-                { etiqueta: "Imprimir lista para conteo", onClick: () => setMostrarOpcionesImprimir(true) },
-                {
-                  etiqueta: "Exportar a Excel",
-                  onClick: exportarInventario,
-                  disabled: productosFiltrados.length === 0,
-                },
-                ...(esAdmin ? [{ etiqueta: "Importar desde Excel", onClick: () => setMostrarImportarExcel(true) }] : []),
-                ...([{
-                  etiqueta: sincronizandoDelivery ? "Sincronizando…" : "Sincronizar con delivery ahora",
-                  onClick: sincronizarDelivery,
-                  disabled: sincronizandoDelivery,
-                }]),
-              ] satisfies OpcionMenu[]}
-            />
+            <div className="catalogo-controles">
+              <BotonExportar onExportar={exportarInventario} disabled={productosFiltrados.length === 0} />
+              <MenuOpciones
+                opciones={[
+                  { etiqueta: "Imprimir lista para conteo", onClick: () => setMostrarOpcionesImprimir(true) },
+                  ...(esAdmin ? [{ etiqueta: "Importar desde Excel", onClick: () => setMostrarImportarExcel(true) }] : []),
+                  ...([{
+                    etiqueta: sincronizandoDelivery ? "Sincronizando…" : "Sincronizar con delivery ahora",
+                    onClick: sincronizarDelivery,
+                    disabled: sincronizandoDelivery,
+                  }]),
+                ] satisfies OpcionMenu[]}
+              />
+            </div>
           </div>
           <div className="catalogo-filtros">
             <Interruptor activo={soloProblemas} onCambiar={setSoloProblemas} etiqueta="Solo crítico o agotado" />

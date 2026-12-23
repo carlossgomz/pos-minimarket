@@ -1674,3 +1674,17 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
   cursor: pointer;
 }
 .periodo-aplicar:disabled { opacity: 0.5; cursor: default; }
+
+/* --- Botón "Exportar ▾" con formatos --- */
+.exportar-boton:disabled { opacity: 0.5; cursor: default; }
+.exportar-lista { min-width: 250px; }
+.exportar-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.exportar-item span { display: flex; flex-direction: column; line-height: 1.25; }
+.exportar-item strong { font-weight: 600; font-size: 13.5px; }
+.exportar-item small { color: var(--text-muted); font-size: 11.5px; }
+.exportar-icono { flex-shrink: 0; }

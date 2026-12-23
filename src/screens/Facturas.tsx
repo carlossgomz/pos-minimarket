@@ -16,7 +16,8 @@ import { fechaHoraVenezuela } from "../fecha";
 import logo from "../assets/logo.png";
 import EditorItemsVenta from "./EditorItemsVenta";
 import EditorPagosVenta from "./EditorPagosVenta";
-import { exportarExcel } from "../exportarExcel";
+import { exportarDatos, FormatoExport } from "../exportarExcel";
+import { BotonExportar } from "../BotonExportar";
 
 function hoyISO() {
   return fechaHoraVenezuela().slice(0, 10);
@@ -127,8 +128,8 @@ export default function Facturas({
   // Exporta exactamente lo que se está viendo en pantalla (mismo rango de
   // fechas y filtros aplicados) — así el Excel coincide con lo que el
   // usuario ya revisó, sin tener que repetir la consulta.
-  async function exportarFacturas() {
-    await exportarExcel(`facturas_${desde}_a_${hasta}.xlsx`, [
+  async function exportarFacturas(formato: FormatoExport) {
+    await exportarDatos(formato, `facturas_${desde}_a_${hasta}.xlsx`, [
       {
         nombre: "Facturas",
         columnas: ["Ticket", "Fecha", "Cliente", "Cédula", "Vendedor", "Total Bs", "Método", "Estado", "Canal"],
@@ -338,9 +339,7 @@ export default function Facturas({
             <option value="DELIVERY">Solo delivery</option>
             <option value="TIENDA">Solo tienda (mostrador)</option>
           </select>
-          <button type="button" className="link-btn" onClick={exportarFacturas} disabled={facturas.length === 0}>
-            Exportar a Excel
-          </button>
+          <BotonExportar onExportar={exportarFacturas} disabled={facturas.length === 0} />
         </div>
 
         <div style={{ maxHeight: 480, overflowY: "auto" }}>

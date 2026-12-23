@@ -17,7 +17,8 @@ import EditorItemsVenta from "./EditorItemsVenta";
 import { normalizarTexto, sqlSinAcentos } from "../busqueda";
 import { fechaHoraVenezuela } from "../fecha";
 import { monedaDeMetodo } from "../precios";
-import { exportarExcel } from "../exportarExcel";
+import { exportarDatos, FormatoExport } from "../exportarExcel";
+import { BotonExportar } from "../BotonExportar";
 
 const EPS = 0.01;
 // Comisión de delivery: $0.10 por cada producto entregado (por WhatsApp o
@@ -268,8 +269,8 @@ function CuentasPorCobrar({ config, esAdmin }: { config: ConfigRow; esAdmin: boo
 
   const totalGeneralUsd = clientes.reduce((acc, c) => acc + c.total_pendiente_usd, 0);
 
-  async function exportarClientes() {
-    await exportarExcel("cuentas_por_cobrar.xlsx", [
+  async function exportarClientes(formato: FormatoExport) {
+    await exportarDatos(formato, "cuentas_por_cobrar.xlsx", [
       {
         nombre: "Cuentas por cobrar",
         columnas: ["Cliente", "Cédula", "Ventas a crédito", "Saldo USD", "Saldo Bs (hoy)"],
@@ -298,9 +299,7 @@ function CuentasPorCobrar({ config, esAdmin }: { config: ConfigRow; esAdmin: boo
             (Bs {(totalGeneralUsd * config.tasa_cambio_dia).toFixed(2)})
           </span>
         </strong>
-        <button type="button" className="link-btn" onClick={exportarClientes} disabled={clientes.length === 0}>
-          Exportar a Excel
-        </button>
+        <BotonExportar onExportar={exportarClientes} disabled={clientes.length === 0} />
       </div>
       <table>
         <thead>
@@ -870,8 +869,8 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
 
   const totalGeneralUsd = proveedores.reduce((acc, p) => acc + p.total_pendiente_usd, 0);
 
-  async function exportarProveedores() {
-    await exportarExcel("cuentas_por_pagar.xlsx", [
+  async function exportarProveedores(formato: FormatoExport) {
+    await exportarDatos(formato, "cuentas_por_pagar.xlsx", [
       {
         nombre: "Cuentas por pagar",
         columnas: ["Proveedor", "Facturas pendientes", "Saldo USD", "Saldo Bs (hoy)"],
@@ -899,9 +898,7 @@ function CuentasPorPagar({ config }: { config: ConfigRow }) {
             (Bs {(totalGeneralUsd * config.tasa_cambio_dia).toFixed(2)})
           </span>
         </strong>
-        <button type="button" className="link-btn" onClick={exportarProveedores} disabled={proveedores.length === 0}>
-          Exportar a Excel
-        </button>
+        <BotonExportar onExportar={exportarProveedores} disabled={proveedores.length === 0} />
       </div>
       <table>
         <thead>

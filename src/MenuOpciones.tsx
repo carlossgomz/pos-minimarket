@@ -11,9 +11,20 @@ export type OpcionMenu = {
   onClick: () => void;
   disabled?: boolean;
   titulo?: string;
+  // En rojo: para acciones que borran o desactivan algo.
+  peligro?: boolean;
 };
 
-export function MenuOpciones({ opciones, etiqueta = "Opciones" }: { opciones: OpcionMenu[]; etiqueta?: string }) {
+export function MenuOpciones({
+  opciones,
+  etiqueta = "Opciones",
+  compacto = false,
+}: {
+  opciones: OpcionMenu[];
+  etiqueta?: string;
+  // Versión chica, para usar dentro de una fila de tabla.
+  compacto?: boolean;
+}) {
   const [abierto, setAbierto] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -37,7 +48,7 @@ export function MenuOpciones({ opciones, etiqueta = "Opciones" }: { opciones: Op
     <div ref={ref} className="menu-opciones no-print">
       <button
         type="button"
-        className={`menu-opciones-boton${abierto ? " menu-opciones-boton-abierto" : ""}`}
+        className={`menu-opciones-boton${compacto ? " menu-opciones-compacto" : ""}${abierto ? " menu-opciones-boton-abierto" : ""}`}
         aria-haspopup="menu"
         aria-expanded={abierto}
         onClick={() => setAbierto((v) => !v)}
@@ -51,7 +62,7 @@ export function MenuOpciones({ opciones, etiqueta = "Opciones" }: { opciones: Op
               key={o.etiqueta}
               type="button"
               role="menuitem"
-              className="menu-item"
+              className={`menu-item${o.peligro ? " menu-item-danger" : ""}`}
               disabled={o.disabled}
               title={o.titulo}
               onClick={() => {

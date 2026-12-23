@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { getDb } from "../db";
 import { Rol, Usuario, Vendedor } from "../types";
 import { hashPassword } from "../auth";
+import { MenuOpciones } from "../MenuOpciones";
 
 export default function Usuarios({ usuarioActual }: { usuarioActual: Usuario }) {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -257,19 +258,16 @@ export default function Usuarios({ usuarioActual }: { usuarioActual: Usuario }) 
                     {u.activo ? "Activo" : "Inactivo"}
                   </span>
                 </td>
-                <td>
-                  <button
-                    className={`link-btn ${u.activo ? "link-btn-danger" : ""}`}
-                    onClick={() => toggleActivo(u)}
-                  >
-                    {u.activo ? "desactivar" : "activar"}
-                  </button>{" "}
-                  <button className="link-btn" onClick={() => resetearPassword(u)}>
-                    cambiar contraseña
-                  </button>{" "}
-                  <button className="link-btn link-btn-danger" onClick={() => eliminarUsuario(u)}>
-                    eliminar
-                  </button>
+                <td style={{ textAlign: "right" }}>
+                  <MenuOpciones
+                    etiqueta="Acciones"
+                    compacto
+                    opciones={[
+                      { etiqueta: u.activo ? "Desactivar" : "Activar", onClick: () => toggleActivo(u), peligro: !!u.activo },
+                      { etiqueta: "Cambiar contraseña", onClick: () => resetearPassword(u) },
+                      { etiqueta: "Eliminar", onClick: () => eliminarUsuario(u), peligro: true },
+                    ]}
+                  />
                 </td>
               </tr>
             ))}

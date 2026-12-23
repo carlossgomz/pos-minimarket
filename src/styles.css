@@ -1420,3 +1420,9 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
   font-size: 15px;
   margin-left: auto;
 }
+
+/* Menú "Acciones ▾" chico, dentro de una fila de tabla (ej. Usuarios) */
+.menu-opciones-compacto {
+  padding: 4px 12px;
+  font-size: 12px;
+}

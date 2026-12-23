@@ -197,7 +197,7 @@ export default function Usuarios({ usuarioActual }: { usuarioActual: Usuario }) 
         {mostrarNuevoUsuario && (
           <>
             <p className="hint">
-              Administrador ve todas las secciones. Cajero solo ve Venta, Facturas, Clientes y
+              Administrador ve todas las secciones. Cajero solo ve Venta, Historial de ventas, Clientes y
               Cuentas.
             </p>
             <form className="form-row" onSubmit={crearUsuario}>

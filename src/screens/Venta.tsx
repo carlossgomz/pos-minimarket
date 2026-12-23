@@ -1396,6 +1396,11 @@ export default function Venta({
           </p>
         )}
         <img src={config.logo_base64 ?? logo} alt={config.nombre_negocio} className="ticket-logo" />
+        <p className="ticket-no-fiscal">
+          <strong>{config.nombre_negocio}</strong>
+          <br />
+          Nota de entrega · Documento sin validez fiscal
+        </p>
         <p className="ticket-meta">
           Ticket {recibo.numero} — {formatearFechaHora(recibo.fechaHora)}
           <br />

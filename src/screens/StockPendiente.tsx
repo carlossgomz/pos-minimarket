@@ -13,7 +13,7 @@ import { formatearStock } from "../precios";
 // no tiene forma de cerrar el caso — eso es a propósito, para que no lo
 // pueda tapar él mismo. El admin ve TODAS (de cualquier cajero), lee la
 // nota, y recién después de corregir el inventario real (a mano, o
-// editando la venta desde Facturas) lo marca como resuelto acá.
+// editando la venta desde Historial de ventas) lo marca como resuelto acá.
 export default function StockPendiente({
   items,
   esAdmin,
@@ -73,7 +73,7 @@ export default function StockPendiente({
         </div>
         <p className="hint" style={{ marginTop: 0 }}>
           {esAdmin
-            ? "Se cobraron con más cantidad de un producto de la que había en stock. Corrige el inventario real (a mano, o editando la venta desde Facturas) y después marca cada una como resuelta."
+            ? "Se cobraron con más cantidad de un producto de la que había en stock. Corrige el inventario real (a mano, o editando la venta desde Historial de ventas) y después marca cada una como resuelta."
             : "Se cobraron con más cantidad de un producto de la que había en stock. Deja el detalle de qué pasó — un admin va a revisar y corregir el inventario."}
         </p>
         {mensaje && <p className="error">{mensaje}</p>}

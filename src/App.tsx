@@ -587,7 +587,7 @@ export default function App() {
   const TODAS_LAS_PESTANAS: { key: Tab; label: string; icono: string }[] = [
     { key: "venta", label: "Venta", icono: "🛒" },
     { key: "cuentas", label: "Cuentas", icono: "👥" },
-    { key: "facturas", label: "Facturas", icono: "🧾" },
+    { key: "facturas", label: "Historial de ventas", icono: "🧾" },
     { key: "movimientos", label: "Movimientos", icono: "🔄" },
     { key: "inventario", label: "Inventario", icono: "📦" },
     { key: "cuadre", label: "Cuadre de caja", icono: "🏦" },
@@ -654,7 +654,7 @@ export default function App() {
   if (esAdmin && revisionesFactura.length > 0) {
     notificaciones.push({
       key: "revisiones-factura",
-      texto: `🧾 ${revisionesFactura.length} factura${revisionesFactura.length === 1 ? "" : "s"} por revisar`,
+      texto: `🧾 ${revisionesFactura.length} venta${revisionesFactura.length === 1 ? "" : "s"} por revisar`,
       color: "var(--danger-text)",
       onClick: () => setMostrarRevisionesFactura(true),
     });

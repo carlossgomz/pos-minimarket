@@ -20,7 +20,7 @@ export default function RevisionesFactura({
   const [mensaje, setMensaje] = useState<string | null>(null);
 
   async function resolver(item: RevisionFactura) {
-    if (!confirm(`¿Ya revisaste la factura ${item.numero_ticket}? Esto cierra el caso y deja de avisar.`)) {
+    if (!confirm(`¿Ya revisaste la venta ${item.numero_ticket}? Esto cierra el caso y deja de avisar.`)) {
       return;
     }
     setResolviendo(item.id);
@@ -38,13 +38,13 @@ export default function RevisionesFactura({
     <div className="modal-fondo" onMouseDown={onCerrar}>
       <div className="modal-caja" style={{ maxWidth: 720 }} onMouseDown={(e) => e.stopPropagation()}>
         <div className="form-row" style={{ justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-          <h2 style={{ margin: 0 }}>Facturas por revisar</h2>
+          <h2 style={{ margin: 0 }}>Ventas por revisar</h2>
           <button type="button" className="link-btn" onClick={onCerrar}>
             cerrar
           </button>
         </div>
         <p className="hint" style={{ marginTop: 0 }}>
-          Un cajero marcó estas facturas para que las revises. Revísalas y marca cada una como resuelta.
+          Un cajero marcó estas ventas para que las revises. Revísalas y marca cada una como resuelta.
         </p>
         {mensaje && <p className="error">{mensaje}</p>}
         {items.length === 0 ? (
@@ -72,7 +72,7 @@ export default function RevisionesFactura({
                     <td>{item.usuario}</td>
                     <td>
                       <button type="button" className="link-btn" onClick={() => onVerFactura(item.venta_id)}>
-                        ver factura
+                        ver venta
                       </button>{" "}
                       <button type="button" onClick={() => resolver(item)} disabled={resolviendo === item.id}>
                         {resolviendo === item.id ? "…" : "Marcar resuelta"}

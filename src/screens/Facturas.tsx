@@ -129,9 +129,9 @@ export default function Facturas({
   // fechas y filtros aplicados) — así el Excel coincide con lo que el
   // usuario ya revisó, sin tener que repetir la consulta.
   async function exportarFacturas(formato: FormatoExport) {
-    await exportarDatos(formato, `facturas_${desde}_a_${hasta}.xlsx`, [
+    await exportarDatos(formato, `ventas_${desde}_a_${hasta}.xlsx`, [
       {
-        nombre: "Facturas",
+        nombre: "Ventas",
         columnas: ["Ticket", "Fecha", "Cliente", "Cédula", "Vendedor", "Total Bs", "Método", "Estado", "Canal"],
         filas: facturas.map((f) => [
           f.numero_ticket,
@@ -285,7 +285,7 @@ export default function Facturas({
     if (!seleccionada) return;
     if (
       !window.confirm(
-        `¿Eliminar la factura ${seleccionada.numero_ticket}? Esto revierte el stock y no se puede deshacer.`
+        `¿Eliminar la venta ${seleccionada.numero_ticket}? Esto revierte el stock y no se puede deshacer.`
       )
     ) {
       return;
@@ -311,7 +311,7 @@ export default function Facturas({
   return (
     <div className="venta-layout">
       <div className="card">
-        <h2>Buscar facturas</h2>
+        <h2>Buscar ventas</h2>
         <div className="form-row">
           <label style={{ alignSelf: "center" }}>Desde</label>
           <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
@@ -403,7 +403,7 @@ export default function Facturas({
               {facturas.length === 0 && (
                 <tr>
                   <td colSpan={8} className="empty">
-                    Sin facturas en este rango/búsqueda.
+                    Sin ventas en este rango/búsqueda.
                   </td>
                 </tr>
               )}
@@ -414,11 +414,16 @@ export default function Facturas({
 
       <div className="card" ref={detalleRef}>
         {!seleccionada ? (
-          <p className="hint">Selecciona una factura para ver el detalle.</p>
+          <p className="hint">Selecciona una venta para ver el detalle.</p>
         ) : (
           <div className="ticket">
-            <h2>Factura {seleccionada.numero_ticket}</h2>
+            <h2>Venta {seleccionada.numero_ticket}</h2>
             <img src={config.logo_base64 ?? logo} alt={config.nombre_negocio} className="ticket-logo" />
+            <p className="ticket-no-fiscal">
+              <strong>{config.nombre_negocio}</strong>
+              <br />
+              Nota de entrega · Documento sin validez fiscal
+            </p>
             <p className="ticket-meta">
               {seleccionada.estado === "CREDITO_PAGADO" && seleccionada.fecha_ultimo_pago ? (
                 <>
@@ -468,7 +473,7 @@ export default function Facturas({
                   <textarea
                     className="cant-input"
                     style={{ flex: 1, minHeight: 50 }}
-                    placeholder="Ej. Esta factura está duplicada por favor revisar"
+                    placeholder="Ej. Esta venta está duplicada por favor revisar"
                     value={notaRevision}
                     onChange={(e) => setNotaRevision(e.target.value)}
                   />

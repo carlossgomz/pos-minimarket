@@ -1750,3 +1750,14 @@ tbody tr:hover td { background: var(--accent-soft-bg); }
 @media (prefers-reduced-motion: reduce) {
   .spinner, .barra-carga > div { animation-duration: 2.5s; }
 }
+
+/* Encabezado del ticket: Kaxa no es máquina fiscal, así que el
+   comprobante lo dice claramente (también al imprimir). */
+.ticket-no-fiscal {
+  margin: 4px 0 10px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+.ticket-no-fiscal strong { font-size: 14px; color: var(--text); }

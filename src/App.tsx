@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSondeoVisible } from "./useSondeoVisible";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
@@ -341,9 +341,31 @@ export default function App() {
   const [mostrarStockPendiente, setMostrarStockPendiente] = useState(false);
   const [errorStockPendiente, setErrorStockPendiente] = useState<string | null>(null);
 
-  async function cargarStockPendiente() {
+  // Esta lista trae TODAS las ventas sin revisar, y Turso cobra ~4 filas
+  // leídas por cada una. Con miles acumuladas, pedirla cada 20s agotó el
+  // cupo mensual de un cliente (As de Oro, 2026-12-29: 3.038 sin revisar =
+  // ~12.000 filas por consulta). Por eso el sondeo solo la vuelve a pedir
+  // si pasaron 5 min Y cambió algo (cambios_cache cuesta 1 fila; toda venta
+  // la mueve al descontar stock), o si pasó 1 hora. forzar = true es para
+  // cuando se acaba de guardar una nota o cerrar un caso en esta PC.
+  const ultimaCargaStock = useRef<{ version: number | null; ts: number } | null>(null);
+
+  async function cargarStockPendiente(forzar = false) {
     try {
+      const previa = ultimaCargaStock.current;
+      const edad = previa ? Date.now() - previa.ts : Infinity;
+      if (!forzar && edad < 5 * 60_000) return;
+      let version: number | null = null;
+      try {
+        const db = await getDb();
+        const filas = await db.select<{ version: number }[]>("SELECT version FROM cambios_cache WHERE id = 1");
+        version = filas[0]?.version ?? null;
+      } catch {
+        // base sin cambios_cache (Básico) o sin conexión: decide solo el tiempo
+      }
+      if (!forzar && edad < 60 * 60_000 && (version === null || version === previa?.version)) return;
       setStockPendiente(await invoke<VentaItemStockPendiente[]>("listar_ventas_stock_pendiente"));
+      ultimaCargaStock.current = { version, ts: Date.now() };
       setErrorStockPendiente(null);
     } catch (e) {
       // antes esto quedaba en silencio total — ahora se guarda el error
@@ -352,7 +374,7 @@ export default function App() {
     }
   }
 
-  useSondeoVisible(cargarStockPendiente, 20_000, configSyncLista && Boolean(usuarioActual));
+  useSondeoVisible(() => cargarStockPendiente(), 20_000, configSyncLista && Boolean(usuarioActual));
 
   // Facturas que un cajero marcó para que un admin las revise (ej. "Esta
   // factura está duplicada por favor revisar") — solo avisa a los admins,
@@ -867,7 +889,7 @@ export default function App() {
           onCerrar={() => setMostrarStockPendiente(false)}
           onGuardarNota={async (id, nota) => {
             await invoke("guardar_nota_cajero_stock", { ventaItemId: id, nota });
-            await cargarStockPendiente();
+            await cargarStockPendiente(true);
           }}
           onResolver={async (id) => {
             await invoke("resolver_stock_pendiente", {
@@ -875,7 +897,7 @@ export default function App() {
               adminUsuario: usuarioActual.nombre,
               fechaHora: new Date().toISOString(),
             });
-            await cargarStockPendiente();
+            await cargarStockPendiente(true);
           }}
         />
       )}
